@@ -6,6 +6,8 @@ using SkyCD.Plugin.Metadata.Executable.Export;
 using SkyCD.Plugin.Metadata.Executable.Models;
 using SkyCD.Plugin.Metadata.Executable.Parsing;
 
+using SkyCD.SDK.Capabilities.Logging;
+
 namespace SkyCD.Plugin.Metadata.Executable;
 
 /// <summary>
@@ -19,11 +21,15 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// name, a path that does not hold a decodable PNG or JPEG, and an image above the existing byte and pixel
 /// bounds all produce the explicit "no icon" state.
 /// </remarks>
-public sealed class LauncherIconPlugin : ILocalMediaPreviewCapability
+public sealed class LauncherIconPlugin : ILocalMediaPreviewCapability, IPluginLoggerConsumer
 {
     private const int ProviderPriority = 20;
 
     private readonly ExecutablePluginOptions options;
+
+    private IPluginLogger? logger;
+
+    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
 
     public LauncherIconPlugin()
         : this(ExecutablePluginOptions.Default)
@@ -45,7 +51,7 @@ public sealed class LauncherIconPlugin : ILocalMediaPreviewCapability
         ArgumentNullException.ThrowIfNull(source);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var image = await LauncherIconReader.TryReadAsync(source, options, cancellationToken).ConfigureAwait(false);
+        var image = await LauncherIconReader.TryReadAsync(source, options, cancellationToken, logger).ConfigureAwait(false);
         progress?.Report(new MediaProgress(1));
         return ExecutableIconPublisher.Publish(image, options);
     }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -10,6 +9,8 @@ using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Models;
+
+using SkyCD.SDK.Capabilities.Logging;
 
 namespace SkyCD.Plugin.Metadata.Executable.Parsing;
 
@@ -28,14 +29,13 @@ internal static class LauncherIconReader
     private const int MaximumEntryBytes = 256 * 1024;
     private const int MaximumCandidateFiles = 32;
     private const int MaximumThemeDirectories = 32;
-    private const string TraceCategory = "SkyCD.Plugin.Metadata.Executable";
 
     private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg"];
     private static readonly string[] ThemeSubdirectories = ["apps", "mimetypes"];
 
     /// <summary>Decodes the launcher's icon; null when the entry or its icon cannot be resolved.</summary>
     public static async Task<ExecutableIconImage?> TryReadAsync(LocalMediaContext source,
-        ExecutablePluginOptions options, CancellationToken cancellationToken)
+        ExecutablePluginOptions options, CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
@@ -52,7 +52,7 @@ internal static class LauncherIconReader
             var entry = new FileInfo(entryPath);
             if (!entry.Exists || entry.Length <= 0 || entry.Length > MaximumEntryBytes)
             {
-                TraceUnresolved("the launcher entry is missing or larger than the entry bound");
+                LogUnresolved(logger, "the launcher entry is missing or larger than the entry bound");
                 return null;
             }
 
@@ -67,7 +67,7 @@ internal static class LauncherIconReader
             var icon = ReadIconValue(text);
             if (icon is null)
             {
-                TraceUnresolved("the launcher entry has no Icon key");
+                LogUnresolved(logger, "the launcher entry has no Icon key");
                 return null;
             }
 
@@ -87,14 +87,14 @@ internal static class LauncherIconReader
                 }
             }
 
-            TraceUnresolved(icon.Contains('/') || icon.Contains('\\') || Path.IsPathRooted(icon)
+            LogUnresolved(logger, icon.Contains('/') || icon.Contains('\\') || Path.IsPathRooted(icon)
                 ? "the icon path does not name a decodable image"
                 : "the icon is a theme name that was not found in the volume's icon folders");
             return null;
         }
         catch (Exception exception) when (IsFileFailure(exception))
         {
-            TraceUnresolved("the launcher entry could not be read");
+            LogUnresolved(logger, "the launcher entry could not be read");
             return null;
         }
     }
@@ -334,8 +334,13 @@ internal static class LauncherIconReader
             : -1;
     }
 
-    private static void TraceUnresolved(string reason) =>
-        Trace.TraceInformation("{0}: no launcher icon: {1}.", TraceCategory, reason);
+    private static void LogUnresolved(IPluginLogger? logger, string reason)
+    {
+        if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+        {
+            logger.Log(PluginLogLevel.Debug, $"No launcher icon: {reason}.");
+        }
+    }
 
     private static bool IsFileFailure(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
