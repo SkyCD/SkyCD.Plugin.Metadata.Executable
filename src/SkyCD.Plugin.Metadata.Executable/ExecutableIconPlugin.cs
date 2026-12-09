@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -21,8 +22,20 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// pixel bound. The descriptor is marked as an index-time preview, which is what makes the indexing pass store
 /// the icon in the catalog together with the extracted metadata.
 /// </remarks>
-public sealed class ExecutableIconPlugin : IMediaPreviewCapability
+public sealed class ExecutableIconPlugin : IMetadataGatherer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Executable Icon";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     /// <summary>The MIME type of the stored icon; the browser decodes PNG through the device decoder.</summary>
     public const string PngContentType = "image/png";
 
@@ -45,25 +58,24 @@ public sealed class ExecutableIconPlugin : IMediaPreviewCapability
 
     public MediaDescriptor Descriptor =>
         new(ExecutableSchema.IconExtensions, ExecutableSchema.IconContentTypes, ExecutableSchema.Preview,
-            Priority: ProviderPriority, IndexTimePreview: true);
+            Priority: ProviderPriority);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (source.Length <= 0 || source.Length > options.MaxIconSourceBytes)
+        var source = input.Stream;
+        var length = source.CanSeek ? source.Length : 0;
+        if (length <= 0 || length > options.MaxIconSourceBytes)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        var imageSource = new ExecutableSource(source, options.MaxIconSourceBytes);
+        var imageSource = new ExecutableSource(input, length);
         try
         {
             var header = await imageSource
@@ -74,39 +86,39 @@ public sealed class ExecutableIconPlugin : IMediaPreviewCapability
             {
                 var icon = await IcnsReader.TryReadAsync(imageSource, options, cancellationToken)
                     .ConfigureAwait(false);
-                progress?.Report(new MediaProgress(1));
-                return ExecutableIconPublisher.Publish(icon, options);
+                input.Progress?.Report(new MediaProgress(1));
+                return Publish(properties, ExecutableIconPublisher.Encode(icon, options));
             }
 
             if (AppImageReader.HasSignature(header))
             {
                 var icon = await AppImageReader.TryReadAsync(imageSource, options, cancellationToken)
                     .ConfigureAwait(false);
-                progress?.Report(new MediaProgress(1));
-                return ExecutableIconPublisher.Publish(icon, options);
+                input.Progress?.Report(new MediaProgress(1));
+                return Publish(properties, ExecutableIconPublisher.Encode(icon, options));
             }
 
             // A plain ELF or Mach-O image has no icon resource; only a DOS signature can start a PE image.
             if (!PeContainerProbe.HasDosSignature(header))
             {
-                progress?.Report(new MediaProgress(1));
-                return new MediaPreviewResult([]);
+                input.Progress?.Report(new MediaProgress(1));
+                return MetadataGatheringResult.Skip(SourceId);
             }
 
-            var png = await ReadPortableExecutableIconAsync(imageSource, progress, cancellationToken)
+            var png = await ReadPortableExecutableIconAsync(imageSource, input.Progress, cancellationToken)
                 .ConfigureAwait(false);
-            progress?.Report(new MediaProgress(1));
-            return PngResult(png);
+            input.Progress?.Report(new MediaProgress(1));
+            return Publish(properties, png);
         }
         catch (ExecutableReadException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
         catch (ExecutableIconException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
     }
 
@@ -130,7 +142,12 @@ public sealed class ExecutableIconPlugin : IMediaPreviewCapability
         return extraction.Png;
     }
 
-    private static MediaPreviewResult PngResult(byte[]? png) => png is { Length: > 0 }
-        ? new MediaPreviewResult([new MediaPreviewArtifact(PngContentType, new ReadOnlyMemory<byte>(png))])
-        : new MediaPreviewResult([]);
+    private MetadataGatheringResult Publish(IDictionary<string, object> properties, byte[]? png)
+    {
+        if (png is not { Length: > 0 })
+            return MetadataGatheringResult.Skip(SourceId);
+
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(PngContentType, png);
+        return MetadataGatheringResult.Success(SourceId);
+    }
 }

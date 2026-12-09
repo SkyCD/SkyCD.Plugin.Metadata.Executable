@@ -1,3 +1,5 @@
+using System.IO;
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Threading;
@@ -23,7 +25,6 @@ public sealed class ExecutableMetadataPluginTests
         Assert.Contains(".exe", descriptor.Extensions);
         Assert.Contains(".dll", descriptor.Extensions);
         Assert.False(descriptor.IsOptIn);
-        Assert.False(descriptor.IndexTimePreview);
         Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
         Assert.Contains(descriptor.Schema.Fields, field => field.Key == ExecutableSchema.FileVersion);
@@ -71,9 +72,9 @@ public sealed class ExecutableMetadataPluginTests
         var values = await Extract(DosOnlyImage(), ".com");
 
         Assert.Equal("mz-16", Text(values, ExecutableSchema.Container));
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.PeFormat);
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.IsDotNet);
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.IconImageCount);
+        Assert.DoesNotContain(ExecutableSchema.PeFormat, values.Keys);
+        Assert.DoesNotContain(ExecutableSchema.IsDotNet, values.Keys);
+        Assert.DoesNotContain(ExecutableSchema.IconImageCount, values.Keys);
     }
 
     [Fact]
@@ -81,7 +82,7 @@ public sealed class ExecutableMetadataPluginTests
     {
         var values = await Extract("just some text, not a program at all"u8.ToArray(), ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -89,7 +90,7 @@ public sealed class ExecutableMetadataPluginTests
     {
         var values = await Extract([], ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -98,7 +99,7 @@ public sealed class ExecutableMetadataPluginTests
         var image = ExecutableFixtures.Build();
         var values = await Extract(image[..(ExecutableFixtures.DosStubSize + 8)], ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -108,7 +109,7 @@ public sealed class ExecutableMetadataPluginTests
         var image = ExecutableFixtures.Build();
         var values = await Extract(image[..^1], ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -117,7 +118,7 @@ public sealed class ExecutableMetadataPluginTests
         var image = ExecutableFixtures.WithOptionalHeaderMagic(ExecutableFixtures.Build(), 0x1234);
         var values = await Extract(image, ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -125,7 +126,7 @@ public sealed class ExecutableMetadataPluginTests
     {
         var values = await Extract(ExecutableFixtures.WithSectionCount(ExecutableFixtures.Build(), 0), ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -138,8 +139,8 @@ public sealed class ExecutableMetadataPluginTests
         Assert.Equal("pe", Text(values, ExecutableSchema.Container));
         Assert.Equal("x64", Text(values, ExecutableSchema.Architecture));
         Assert.Equal("PE32+", Text(values, ExecutableSchema.PeFormat));
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.FileVersion);
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.IconImageCount);
+        Assert.DoesNotContain(ExecutableSchema.FileVersion, values.Keys);
+        Assert.DoesNotContain(ExecutableSchema.IconImageCount, values.Keys);
     }
 
     [Fact]
@@ -165,7 +166,7 @@ public sealed class ExecutableMetadataPluginTests
 
         var values = await Extract(image, ".exe");
 
-        Assert.Empty(values.Values);
+        Assert.Empty(values);
     }
 
     [Fact]
@@ -174,7 +175,7 @@ public sealed class ExecutableMetadataPluginTests
         var values = await Extract(ExecutableFixtures.Build(), ".exe");
 
         Assert.Equal("pe", Text(values, ExecutableSchema.Container));
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.IconImageCount);
+        Assert.DoesNotContain(ExecutableSchema.IconImageCount, values.Keys);
     }
 
     [Fact]
@@ -186,7 +187,7 @@ public sealed class ExecutableMetadataPluginTests
             ".exe");
 
         Assert.Equal("pe", Text(values, ExecutableSchema.Container));
-        Assert.DoesNotContain(values.Values, value => value.Key == ExecutableSchema.IconImageCount);
+        Assert.DoesNotContain(ExecutableSchema.IconImageCount, values.Keys);
     }
 
     [Fact]
@@ -206,25 +207,17 @@ public sealed class ExecutableMetadataPluginTests
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => plugin.ExtractAsync(
-            new MediaItem(".exe", null, 10),
-            new ByteArrayMediaSource(ExecutableFixtures.WithIcons(
-                ExecutableFixtures.IconEntry.Dib(16, 16, ExecutableFixtures.Pixel32Dib(16, 16, 0x336699, 0)))),
-            progress: null,
-            cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ExecutableGatheringTestInput.GatherAsync(plugin, "fixture" + ".exe", new ByteArrayMetadataStream(ExecutableFixtures.WithIcons(
+                ExecutableFixtures.IconEntry.Dib(16, 16, ExecutableFixtures.Pixel32Dib(16, 16, 0x336699, 0)))), cancelled.Token));
     }
 
-    private static Task<MediaExtractionResult> Extract(byte[] image, string extension) =>
+    private static Task<Dictionary<string, object>> Extract(byte[] image, string extension) =>
         Run(new ExecutableMetadataPlugin(), image, extension);
 
-    private static async Task<MediaExtractionResult> Run(ExecutableMetadataPlugin plugin, byte[] image,
+    private static async Task<Dictionary<string, object>> Run(ExecutableMetadataPlugin plugin, byte[] image,
         string extension = ".exe")
     {
-        var result = await plugin.ExtractAsync(
-            new MediaItem(extension, null, image.Length),
-            new ByteArrayMediaSource(image),
-            progress: null,
-            CancellationToken.None);
+        var result = await ExecutableGatheringTestInput.GatherAsync(plugin, "fixture" + extension, new ByteArrayMetadataStream(image), CancellationToken.None);
         return result;
     }
 
@@ -238,12 +231,12 @@ public sealed class ExecutableMetadataPluginTests
         return image;
     }
 
-    private static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Text;
+    private static string? Text(Dictionary<string, object> result, string key) =>
+        result.GetValueOrDefault(key) as string;
 
-    private static bool Flag(MediaExtractionResult result, string key) =>
-        result.Values.Single(value => value.Key == key).Boolean!.Value;
+    private static bool Flag(Dictionary<string, object> result, string key) =>
+        Assert.IsType<bool>(result[key]);
 
-    private static long Integer(MediaExtractionResult result, string key) =>
-        result.Values.Single(value => value.Key == key).Integer!.Value;
+    private static long Integer(Dictionary<string, object> result, string key) =>
+        Convert.ToInt64(result[key]);
 }

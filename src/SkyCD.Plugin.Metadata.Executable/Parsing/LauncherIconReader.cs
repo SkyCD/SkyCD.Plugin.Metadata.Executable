@@ -34,13 +34,13 @@ internal static class LauncherIconReader
     private static readonly string[] ThemeSubdirectories = ["apps", "mimetypes"];
 
     /// <summary>Decodes the launcher's icon; null when the entry or its icon cannot be resolved.</summary>
-    public static async Task<ExecutableIconImage?> TryReadAsync(LocalMediaContext source,
+    public static async Task<ExecutableIconImage?> TryReadAsync(string path,
         ExecutablePluginOptions options, CancellationToken cancellationToken, IPluginLogger? logger = null)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(options);
 
-        if (string.IsNullOrWhiteSpace(source.Path))
+        if (string.IsNullOrWhiteSpace(path))
         {
             return null;
         }
@@ -48,7 +48,7 @@ internal static class LauncherIconReader
         string entryPath;
         try
         {
-            entryPath = Path.GetFullPath(source.Path);
+            entryPath = Path.GetFullPath(path);
             var entry = new FileInfo(entryPath);
             if (!entry.Exists || entry.Length <= 0 || entry.Length > MaximumEntryBytes)
             {

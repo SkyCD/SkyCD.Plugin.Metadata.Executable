@@ -1,3 +1,5 @@
+using System.IO;
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Threading;
@@ -18,11 +20,11 @@ namespace SkyCD.Plugin.Metadata.Executable.Tests;
 public sealed class ExecutableIconPluginTests
 {
     [Fact]
-    public void Descriptor_DeclaresAnIndexTimePreviewWithItsOwnSchema()
+    public void Descriptor_DeclaresAPreviewPropertyWithItsOwnSchema()
     {
         var descriptor = new ExecutableIconPlugin().Descriptor;
 
-        Assert.True(descriptor.IndexTimePreview);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
         Assert.Same(ExecutableSchema.IconExtensions, descriptor.Extensions);
@@ -145,10 +147,9 @@ public sealed class ExecutableIconPluginTests
         image.CopyTo(padded, 0);
         var plugin = new ExecutableIconPlugin(new ExecutablePluginOptions(maxSourceBytes: 2048));
 
-        var result = await plugin.GeneratePreviewAsync(new MediaItem(".exe", null, padded.Length),
-            new ByteArrayMediaSource(padded), progress: null, CancellationToken.None);
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture" + ".exe", new ByteArrayMetadataStream(padded), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -158,10 +159,9 @@ public sealed class ExecutableIconPluginTests
             ExecutableFixtures.IconEntry.Png(64, 64, ExecutableFixtures.PngImage(64, 64, 0x0000FFFF)));
         var plugin = new ExecutableIconPlugin(new ExecutablePluginOptions(maxPngBytes: 64));
 
-        var result = await plugin.GeneratePreviewAsync(new MediaItem(".exe", null, image.Length),
-            new ByteArrayMediaSource(image), progress: null, CancellationToken.None);
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture" + ".exe", new ByteArrayMetadataStream(image), CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -193,10 +193,9 @@ public sealed class ExecutableIconPluginTests
         var image = ExecutableFixtures.WithIcons(
             ExecutableFixtures.IconEntry.Dib(16, 16, ExecutableFixtures.Pixel32Dib(16, 16, 0x123456, 0)));
         var plugin = new ExecutableIconPlugin(new ExecutablePluginOptions(iconSize: 32));
-        var result = await plugin.GeneratePreviewAsync(new MediaItem(".exe", null, image.Length),
-            new ByteArrayMediaSource(image), progress: null, CancellationToken.None);
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture" + ".exe", new ByteArrayMetadataStream(image), CancellationToken.None);
 
-        var png = Decode(Assert.Single(result.Artifacts));
+        var png = Decode(Assert.Single(result));
         Assert.Equal(32, png.Width);
         Assert.Equal(32, png.Height);
     }
@@ -224,12 +223,8 @@ public sealed class ExecutableIconPluginTests
     private static async Task<System.Collections.Generic.IReadOnlyList<MediaPreviewArtifact>> Generate(
         byte[] image)
     {
-        var result = await new ExecutableIconPlugin().GeneratePreviewAsync(
-            new MediaItem(".exe", null, image.Length),
-            new ByteArrayMediaSource(image),
-            progress: null,
-            CancellationToken.None);
-        return result.Artifacts;
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(new ExecutableIconPlugin(), "fixture" + ".exe", new ByteArrayMetadataStream(image), CancellationToken.None);
+        return result;
     }
 
     private static ExecutableIconImage Decode(MediaPreviewArtifact artifact) =>
