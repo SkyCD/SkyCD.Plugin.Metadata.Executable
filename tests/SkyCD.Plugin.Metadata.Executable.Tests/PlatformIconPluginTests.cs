@@ -27,7 +27,7 @@ public sealed class PlatformIconPluginTests
         Assert.Contains(".icns", descriptor.Extensions);
         Assert.Contains(".appimage", descriptor.Extensions);
         Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.Schema.Version);
-        Assert.True(descriptor.IndexTimePreview);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class PlatformIconPluginTests
         var descriptor = new LauncherIconPlugin().Descriptor;
 
         Assert.Equal(new[] { ".desktop" }, descriptor.Extensions);
-        Assert.True(descriptor.IndexTimePreview);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
     }
@@ -232,19 +232,17 @@ public sealed class PlatformIconPluginTests
         ExecutablePluginOptions? options = null)
     {
         var plugin = new ExecutableIconPlugin(options ?? ExecutablePluginOptions.Default);
-        var result = await plugin.GeneratePreviewAsync(new MediaItem(extension, null, image.Length),
-            new ByteArrayMediaSource(image), progress: null, CancellationToken.None);
-        return result.Artifacts;
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture" + extension, new ByteArrayMetadataStream(image), CancellationToken.None);
+        return result;
     }
 
     private static async Task<IReadOnlyList<MediaPreviewArtifact>> GenerateLauncher(string path,
         ExecutablePluginOptions? options = null)
     {
         var plugin = new LauncherIconPlugin(options ?? ExecutablePluginOptions.Default);
-        var result = await plugin.GeneratePreviewAsync(
-            new LocalMediaContext(path, ".desktop", "application/x-desktop", new FileInfo(path).Length),
-            progress: null, CancellationToken.None);
-        return result.Artifacts;
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, path, source: null,
+            CancellationToken.None);
+        return result;
     }
 
     private static ExecutableIconImage Decode(MediaPreviewArtifact artifact) =>

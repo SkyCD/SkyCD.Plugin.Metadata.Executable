@@ -78,23 +78,23 @@ public static class ExecutableSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container, MediaMetadataType.Text),
-        new MediaMetadataField(Architecture, MediaMetadataType.Text),
-        new MediaMetadataField(IsExecutableImage, MediaMetadataType.Boolean),
-        new MediaMetadataField(IsDotNet, MediaMetadataType.Boolean),
-        new MediaMetadataField(PeFormat, MediaMetadataType.Text),
-        new MediaMetadataField(FileVersion, MediaMetadataType.Text),
-        new MediaMetadataField(ProductVersion, MediaMetadataType.Text),
-        new MediaMetadataField(CompanyName, MediaMetadataType.Text),
-        new MediaMetadataField(ProductName, MediaMetadataType.Text),
-        new MediaMetadataField(FileDescription, MediaMetadataType.Text),
-        new MediaMetadataField(OriginalFilename, MediaMetadataType.Text),
-        new MediaMetadataField(InternalName, MediaMetadataType.Text),
-        new MediaMetadataField(LegalCopyright, MediaMetadataType.Text),
-        new MediaMetadataField(IconImageCount, MediaMetadataType.Integer),
-        new MediaMetadataField(LargestIconWidth, MediaMetadataType.Integer, "px"),
-        new MediaMetadataField(LargestIconHeight, MediaMetadataType.Integer, "px")
+        new MediaMetadataField(Container),
+        new MediaMetadataField(Architecture),
+        new MediaMetadataField(IsExecutableImage),
+        new MediaMetadataField(IsDotNet),
+        new MediaMetadataField(PeFormat),
+        new MediaMetadataField(FileVersion),
+        new MediaMetadataField(ProductVersion),
+        new MediaMetadataField(CompanyName),
+        new MediaMetadataField(ProductName),
+        new MediaMetadataField(FileDescription),
+        new MediaMetadataField(OriginalFilename),
+        new MediaMetadataField(InternalName),
+        new MediaMetadataField(LegalCopyright),
+        new MediaMetadataField(IconImageCount),
+        new MediaMetadataField(LargestIconWidth, "px"),
+        new MediaMetadataField(LargestIconHeight, "px")
     ]);
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }

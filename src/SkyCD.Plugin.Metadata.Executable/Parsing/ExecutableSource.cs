@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -13,15 +14,13 @@ namespace SkyCD.Plugin.Metadata.Executable.Parsing;
 /// </summary>
 internal sealed class ExecutableSource
 {
-    private const int ChunkBytes = 256 * 1024;
-
-    private readonly IMediaSource source;
+    private readonly MetadataGatheringInput source;
     private readonly long limit;
 
-    public ExecutableSource(IMediaSource source, long limit)
+    public ExecutableSource(MetadataGatheringInput source, long limit)
     {
         this.source = source ?? throw new ArgumentNullException(nameof(source));
-        this.limit = Math.Min(Math.Min(source.Length, limit), int.MaxValue);
+        this.limit = Math.Min(limit, int.MaxValue);
     }
 
     /// <summary>The number of bytes this reader may address.</summary>
@@ -38,21 +37,15 @@ internal sealed class ExecutableSource
         }
 
         var buffer = new byte[length];
-        var read = 0;
-        while (read < length)
+        cancellationToken.ThrowIfCancellationRequested();
+        using var range = source.OpenFileStream(offset, length);
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            var count = Math.Min(ChunkBytes, length - read);
-            var chunk = await source.ReadAsync(offset + read, count, cancellationToken).ConfigureAwait(false);
-            if (chunk.Length != count)
-            {
-                throw new ExecutableReadException(
-                    $"the source returned {chunk.Length} of {count} requested bytes");
-            }
-
-            chunk.Span.CopyTo(buffer.AsSpan(read, count));
-            read += count;
+            await range.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+        }
+        catch (EndOfStreamException)
+        {
+            throw new ExecutableReadException("the source ended before the requested range");
         }
 
         return buffer;

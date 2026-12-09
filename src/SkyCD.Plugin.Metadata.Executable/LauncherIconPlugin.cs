@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -21,8 +22,20 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// name, a path that does not hold a decodable PNG or JPEG, and an image above the existing byte and pixel
 /// bounds all produce the explicit "no icon" state.
 /// </remarks>
-public sealed class LauncherIconPlugin : ILocalMediaPreviewCapability, IPluginLoggerConsumer
+public sealed class LauncherIconPlugin : IMetadataGatherer, IPluginLoggerConsumer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Launcher Icon";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => target.Kind == MetadataTargetKind.FilePath && System.IO.Path.IsPathFullyQualified(target.Value);
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     private const int ProviderPriority = 20;
 
     private readonly ExecutablePluginOptions options;
@@ -43,16 +56,22 @@ public sealed class LauncherIconPlugin : ILocalMediaPreviewCapability, IPluginLo
 
     public MediaDescriptor Descriptor =>
         new(ExecutableSchema.LauncherExtensions, ExecutableSchema.LauncherContentTypes, ExecutableSchema.Preview,
-            Priority: ProviderPriority, IndexTimePreview: true);
+            Priority: ProviderPriority);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(LocalMediaContext source,
-        IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var image = await LauncherIconReader.TryReadAsync(source, options, cancellationToken, logger).ConfigureAwait(false);
-        progress?.Report(new MediaProgress(1));
-        return ExecutableIconPublisher.Publish(image, options);
+        var image = await LauncherIconReader.TryReadAsync(target.Value, options, cancellationToken, logger).ConfigureAwait(false);
+        input.Progress?.Report(new MediaProgress(1));
+        var png = ExecutableIconPublisher.Encode(image, options);
+        if (png is not { Length: > 0 })
+            return MetadataGatheringResult.Skip(SourceId);
+
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(ExecutableIconPlugin.PngContentType, png);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

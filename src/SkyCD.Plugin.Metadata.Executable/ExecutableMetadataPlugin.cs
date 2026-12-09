@@ -26,21 +26,12 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int ProviderPriority = 20;
 
@@ -60,25 +51,23 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
         new(ExecutableSchema.Extensions, ExecutableSchema.ContentTypes, ExecutableSchema.Metadata,
             Priority: ProviderPriority);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var length = source.Length;
+        var source = input.Stream;
+        var length = source.CanSeek ? source.Length : 0;
         if (length <= 0 || length > options.MaxSourceBytes)
         {
             // Empty or unreadable content is not an executable at all; report no values rather than a failure.
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        var imageSource = new ExecutableSource(source, options.MaxSourceBytes);
+        var imageSource = new ExecutableSource(input, length);
         ExecutableImage image;
         try
         {
@@ -86,25 +75,20 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
         }
         catch (ExecutableReadException)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        progress?.Report(new MediaProgress(0.4));
+        input.Progress?.Report(new MediaProgress(0.4));
 
-        var values = new List<MediaMetadataValue>
-        {
-            new(ExecutableSchema.Container, MediaMetadataType.Text, Text: image.Container)
-        };
+        properties[ExecutableSchema.Container] = image.Container;
 
-        AddText(values, ExecutableSchema.Architecture, image.MachineName);
+        AddText(properties, ExecutableSchema.Architecture, image.MachineName);
         if (image.IsPortableExecutable)
         {
-            values.Add(new MediaMetadataValue(ExecutableSchema.IsExecutableImage, MediaMetadataType.Boolean,
-                Boolean: image.IsExecutableImage));
-            values.Add(new MediaMetadataValue(ExecutableSchema.IsDotNet, MediaMetadataType.Boolean,
-                Boolean: image.IsDotNet));
-            AddText(values, ExecutableSchema.PeFormat, image.PeFormat);
+            properties[ExecutableSchema.IsExecutableImage] = image.IsExecutableImage;
+            properties[ExecutableSchema.IsDotNet] = image.IsDotNet;
+            AddText(properties, ExecutableSchema.PeFormat, image.PeFormat);
         }
 
         if (image.IsPortableExecutable && image.HasResources)
@@ -121,16 +105,16 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
                 resources = ExecutableResources.Empty;
             }
 
-            progress?.Report(new MediaProgress(0.7));
-            await AddVersionValuesAsync(values, imageSource, resources, cancellationToken).ConfigureAwait(false);
-            await AddIconFactsAsync(values, imageSource, resources, cancellationToken).ConfigureAwait(false);
+            input.Progress?.Report(new MediaProgress(0.7));
+            await AddVersionValuesAsync(properties, imageSource, resources, cancellationToken).ConfigureAwait(false);
+            await AddIconFactsAsync(properties, imageSource, resources, cancellationToken).ConfigureAwait(false);
         }
 
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(1));
+        return MetadataGatheringResult.Success(SourceId);
     }
 
-    private async Task AddVersionValuesAsync(List<MediaMetadataValue> values, ExecutableSource source,
+    private async Task AddVersionValuesAsync(IDictionary<string, object> properties, ExecutableSource source,
         ExecutableResources resources, CancellationToken cancellationToken)
     {
         if (resources.VersionInfo is not { } version || version.Length > ExecutableResources.MaximumResourceBytes)
@@ -167,12 +151,12 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
 
             if (field is not null)
             {
-                AddText(values, field, value);
+                AddText(properties, field, value);
             }
         }
     }
 
-    private async Task AddIconFactsAsync(List<MediaMetadataValue> values, ExecutableSource source,
+    private async Task AddIconFactsAsync(IDictionary<string, object> properties, ExecutableSource source,
         ExecutableResources resources, CancellationToken cancellationToken)
     {
         if (resources.IconGroups.Count == 0)
@@ -188,15 +172,12 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
             return;
         }
 
-        values.Add(new MediaMetadataValue(ExecutableSchema.IconImageCount, MediaMetadataType.Integer,
-            Integer: facts.ImageCount));
-        values.Add(new MediaMetadataValue(ExecutableSchema.LargestIconWidth, MediaMetadataType.Integer,
-            Integer: facts.LargestWidth));
-        values.Add(new MediaMetadataValue(ExecutableSchema.LargestIconHeight, MediaMetadataType.Integer,
-            Integer: facts.LargestHeight));
+        properties[ExecutableSchema.IconImageCount] = facts.ImageCount;
+        properties[ExecutableSchema.LargestIconWidth] = facts.LargestWidth;
+        properties[ExecutableSchema.LargestIconHeight] = facts.LargestHeight;
     }
 
-    private void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -209,6 +190,6 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
             value = value[..options.MaxMetadataValueCharacters];
         }
 
-        values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: value));
+        properties[key] = value;
     }
 }
