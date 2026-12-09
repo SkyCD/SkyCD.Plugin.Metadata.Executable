@@ -22,7 +22,7 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// name, a path that does not hold a decodable PNG or JPEG, and an image above the existing byte and pixel
 /// bounds all produce the explicit "no icon" state.
 /// </remarks>
-public sealed class LauncherIconPlugin : IMetadataGatherer, IPluginLoggerConsumer
+public sealed class LauncherIconPlugin : IMetadataGatherer
 {
     public string SourceId => Descriptor.Schema.Id;
     public string DisplayName => "Launcher Icon";
@@ -40,13 +40,12 @@ public sealed class LauncherIconPlugin : IMetadataGatherer, IPluginLoggerConsume
 
     private readonly ExecutablePluginOptions options;
 
-    private IPluginLogger? logger;
+    private readonly ILogger? logger;
 
-    public void InitializeLogger(IPluginLogger logger) => this.logger = logger;
-
-    public LauncherIconPlugin()
+    public LauncherIconPlugin(ILogger? logger = null)
         : this(ExecutablePluginOptions.Default)
     {
+        this.logger = logger;
     }
 
     public LauncherIconPlugin(ExecutablePluginOptions options)

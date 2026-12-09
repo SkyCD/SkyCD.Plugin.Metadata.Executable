@@ -35,7 +35,7 @@ internal static class LauncherIconReader
 
     /// <summary>Decodes the launcher's icon; null when the entry or its icon cannot be resolved.</summary>
     public static async Task<ExecutableIconImage?> TryReadAsync(string path,
-        ExecutablePluginOptions options, CancellationToken cancellationToken, IPluginLogger? logger = null)
+        ExecutablePluginOptions options, CancellationToken cancellationToken, ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(options);
@@ -334,7 +334,7 @@ internal static class LauncherIconReader
             : -1;
     }
 
-    private static void LogUnresolved(IPluginLogger? logger, string reason)
+    private static void LogUnresolved(ILogger? logger, string reason)
     {
         if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
         {
