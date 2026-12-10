@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.IO;
 using System.Collections.Generic;
 using System;
@@ -24,7 +25,7 @@ public sealed class ExecutableIconPluginTests
     {
         var descriptor = new ExecutableIconPlugin().Descriptor;
 
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
         Assert.Same(ExecutableSchema.IconExtensions, descriptor.Extensions);

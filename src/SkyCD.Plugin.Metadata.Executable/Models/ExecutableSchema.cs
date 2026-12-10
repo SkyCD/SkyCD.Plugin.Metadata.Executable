@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -21,7 +22,7 @@ public static class ExecutableSchema
     /// artwork and <c>.desktop</c> launcher icons — beside the Windows PE icon resources of version 1, so
     /// cached previews produced before those sources existed are re-extracted.
     /// </summary>
-    public const int PreviewSchemaVersion = 2;
+    public const int PreviewSchemaVersion = 3;
 
     /// <summary>Executable family the source belongs to, for example <c>pe</c> or <c>mz-16</c>.</summary>
     public const string Container = "Container";
@@ -96,5 +97,5 @@ public static class ExecutableSchema
         new MediaMetadataField(LargestIconHeight, "px")
     ]);
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }
