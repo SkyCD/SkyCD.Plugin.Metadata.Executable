@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -27,7 +28,7 @@ public sealed class PlatformIconPluginTests
         Assert.Contains(".icns", descriptor.Extensions);
         Assert.Contains(".appimage", descriptor.Extensions);
         Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.Schema.Version);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Fact]
@@ -36,7 +37,7 @@ public sealed class PlatformIconPluginTests
         var descriptor = new LauncherIconPlugin().Descriptor;
 
         Assert.Equal(new[] { ".desktop" }, descriptor.Extensions);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
     }

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -147,7 +148,7 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
         if (png is not { Length: > 0 })
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(PngContentType, png);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(PngContentType, png);
         return MetadataGatheringResult.Success(SourceId);
     }
 }
