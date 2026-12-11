@@ -28,7 +28,7 @@ public sealed class PlatformIconPluginTests
         Assert.Contains(".icns", descriptor.Extensions);
         Assert.Contains(".appimage", descriptor.Extensions);
         Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.PropertyKeys));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class PlatformIconPluginTests
         var descriptor = new LauncherIconPlugin().Descriptor;
 
         Assert.Equal(new[] { ".desktop" }, descriptor.Extensions);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.PropertyKeys));
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
     }

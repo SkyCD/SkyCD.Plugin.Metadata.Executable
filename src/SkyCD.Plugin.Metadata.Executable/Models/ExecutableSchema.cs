@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -79,23 +80,27 @@ public static class ExecutableSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Architecture),
-        new MediaMetadataField(IsExecutableImage),
-        new MediaMetadataField(IsDotNet),
-        new MediaMetadataField(PeFormat),
-        new MediaMetadataField(FileVersion),
-        new MediaMetadataField(ProductVersion),
-        new MediaMetadataField(CompanyName),
-        new MediaMetadataField(ProductName),
-        new MediaMetadataField(FileDescription),
-        new MediaMetadataField(OriginalFilename),
-        new MediaMetadataField(InternalName),
-        new MediaMetadataField(LegalCopyright),
-        new MediaMetadataField(IconImageCount),
-        new MediaMetadataField(LargestIconWidth, "px"),
-        new MediaMetadataField(LargestIconHeight, "px")
-    ]);
+        Container,
+        Architecture,
+        IsExecutableImage,
+        IsDotNet,
+        PeFormat,
+        FileVersion,
+        ProductVersion,
+        CompanyName,
+        ProductName,
+        FileDescription,
+        OriginalFilename,
+        InternalName,
+        LegalCopyright,
+        IconImageCount,
+        LargestIconWidth,
+        LargestIconHeight
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [LargestIconWidth] = "px",
+        [LargestIconHeight] = "px"
+    });
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }

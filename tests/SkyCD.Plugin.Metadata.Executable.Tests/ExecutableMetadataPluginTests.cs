@@ -27,9 +27,9 @@ public sealed class ExecutableMetadataPluginTests
         Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Contains(descriptor.Schema.Fields, field => field.Key == ExecutableSchema.FileVersion);
-        Assert.Contains(descriptor.Schema.Fields,
-            field => field.Key == ExecutableSchema.LargestIconWidth && field.Unit == "px");
+        Assert.Contains(ExecutableSchema.FileVersion, descriptor.Schema.PropertyKeys);
+        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.Schema.PropertyKeys);
+        Assert.Equal("px", descriptor.Schema.Units?[ExecutableSchema.LargestIconWidth]);
     }
 
     [Fact]
