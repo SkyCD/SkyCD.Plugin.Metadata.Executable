@@ -27,9 +27,9 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
 {
     public string SourceId => ExecutableSchema.PreviewSchemaId;
     public string DisplayName => "Launcher Icon";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => target.Kind == MetadataTargetKind.FilePath && System.IO.Path.IsPathFullyQualified(target.Value);
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes) &&
+        input.Target is { Kind: MetadataTargetKind.FilePath } target && System.IO.Path.IsPathFullyQualified(target.Value);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -53,14 +53,14 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
     }
 
     public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.LauncherExtensions;
-    public IReadOnlyList<string> SupportedContentTypes => ExecutableSchema.LauncherContentTypes;
+    private static IReadOnlyList<string> ContentTypes => ExecutableSchema.LauncherContentTypes;
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();

@@ -27,9 +27,8 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
 {
     public string SourceId => ExecutableSchema.PreviewSchemaId;
     public string DisplayName => "Executable Icon";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -56,14 +55,14 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
     }
 
     public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.IconExtensions;
-    public IReadOnlyList<string> SupportedContentTypes => ExecutableSchema.IconContentTypes;
+    private static IReadOnlyList<string> ContentTypes => ExecutableSchema.IconContentTypes;
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
