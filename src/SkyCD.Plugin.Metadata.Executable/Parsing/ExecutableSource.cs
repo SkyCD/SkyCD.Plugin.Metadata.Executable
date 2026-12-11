@@ -33,7 +33,7 @@ internal sealed class ExecutableSource
 
         if (offset < 0 || offset > limit || length > limit - offset)
         {
-            throw new ExecutableReadException("the requested range lies outside the readable image");
+            throw new ExecutableInvalidReadRangeException();
         }
 
         var buffer = new byte[length];
@@ -45,7 +45,7 @@ internal sealed class ExecutableSource
         }
         catch (EndOfStreamException)
         {
-            throw new ExecutableReadException("the source ended before the requested range");
+            throw new ExecutableTruncatedReadRangeException();
         }
 
         return buffer;

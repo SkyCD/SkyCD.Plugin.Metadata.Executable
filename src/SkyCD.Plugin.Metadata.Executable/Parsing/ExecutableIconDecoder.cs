@@ -52,7 +52,7 @@ internal static class ExecutableIconDecoder
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
         if (!HasEncodedImageSignature(data))
         {
-            throw new ExecutableIconException("the image is neither a PNG nor a JPEG");
+            throw new ExecutableUnsupportedImageEncodingException();
         }
 
         return DecodeSkiaImage(data, maximumPixels);
@@ -108,13 +108,13 @@ internal static class ExecutableIconDecoder
         var header = ReadBitmapHeader(data);
         if (header is not { } dimensions || (long)dimensions.Width * dimensions.Height > maximumPixels)
         {
-            throw new ExecutableIconException("the icon resource is not a supported bitmap or PNG");
+            throw new ExecutableUnsupportedResourceImageException();
         }
 
         var (width, height, bitCount) = dimensions;
         if (bitCount is not (1 or 2 or 4 or 8 or 16 or 24 or 32))
         {
-            throw new ExecutableIconException($"the icon bitmap uses {bitCount} bits per pixel");
+            throw new ExecutableUnsupportedIconBitDepthException(bitCount);
         }
 
         var paletteEntries = bitCount <= 8 ? 1 << bitCount : 0;
@@ -129,7 +129,7 @@ internal static class ExecutableIconDecoder
 
         if ((long)xorOffset + ((long)xorStride * height) + ((long)maskStride * height) > data.Length)
         {
-            throw new ExecutableIconException("the icon bitmap is truncated");
+            throw new ExecutableTruncatedIconBitmapException();
         }
 
         var rgba = new byte[width * height * 4];
@@ -191,7 +191,7 @@ internal static class ExecutableIconDecoder
                         }
 
                     default:
-                        throw new ExecutableIconException($"the icon bitmap uses {bitCount} bits per pixel");
+                        throw new ExecutableUnsupportedIconBitDepthException(bitCount);
                 }
 
                 var masked = (data[(int)maskRow + (column >> 3)] & (0x80 >> (column & 7))) != 0;
@@ -226,24 +226,24 @@ internal static class ExecutableIconDecoder
     {
         using var buffer = SKData.CreateCopy(data.ToArray());
         using var codec = SKCodec.Create(buffer) ??
-                          throw new ExecutableIconException("the icon image could not be recognized");
+                          throw new ExecutableUnrecognizedIconImageException();
 
         var info = codec.Info;
         if (info.Width <= 0 || info.Height <= 0)
         {
-            throw new ExecutableIconException("the icon image declares empty dimensions");
+            throw new ExecutableEmptyIconDimensionsException();
         }
 
         if ((long)info.Width * info.Height > maximumPixels)
         {
-            throw new ExecutableIconException("the icon image exceeds the allowed pixel count");
+            throw new ExecutableIconPixelLimitException();
         }
 
         var decodeInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var bitmap = new SKBitmap(decodeInfo);
         if (codec.GetPixels(decodeInfo, bitmap.GetPixels()) != SKCodecResult.Success)
         {
-            throw new ExecutableIconException("the icon image pixels could not be decoded");
+            throw new ExecutableIconPixelDecodeException();
         }
 
         return new ExecutableIconImage(info.Width, info.Height, ToStraightRgba(bitmap));
@@ -310,7 +310,7 @@ internal static class ExecutableIconDecoder
             }
         }
 
-        throw new ExecutableIconException("the icon resource has no recognizable bitmap header");
+        throw new ExecutableMissingIconBitmapHeaderException();
     }
 
     private static int ReadPaletteIndex(ReadOnlySpan<byte> row, int column, int bitCount)

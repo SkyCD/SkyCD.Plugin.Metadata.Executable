@@ -10,21 +10,21 @@ namespace SkyCD.Plugin.Metadata.Executable.Exceptions;
 /// "no metadata" instead of failing the whole indexing pass. Limits and cancellation use their own types and
 /// are never wrapped into this one.
 /// </remarks>
-public sealed class ExecutableReadException : Exception
+public abstract class ExecutableReadException : Exception
 {
     private const string PredefinedMessage = "The executable file could not be read.";
 
-    public ExecutableReadException()
+    protected ExecutableReadException()
         : base(PredefinedMessage)
     {
     }
 
-    public ExecutableReadException(string details)
+    protected ExecutableReadException(string details)
         : base($"{PredefinedMessage} Details: {details}")
     {
     }
 
-    public ExecutableReadException(string details, Exception innerException)
+    protected ExecutableReadException(string details, Exception innerException)
         : base($"{PredefinedMessage} Details: {details}", innerException)
     {
     }
