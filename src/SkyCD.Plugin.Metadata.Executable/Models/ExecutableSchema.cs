@@ -1,4 +1,5 @@
-using SkyCD.SDK.Capabilities.Properties;
+using System;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,7 +13,6 @@ namespace SkyCD.Plugin.Metadata.Executable.Models;
 public static class ExecutableSchema
 {
     public const string MetadataSchemaId = "skycd.executable.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     /// <summary>Identity of the icon preview contract; it stores a PNG artifact rather than metadata values.</summary>
     public const string PreviewSchemaId = "skycd.executable.icon";
@@ -22,7 +22,6 @@ public static class ExecutableSchema
     /// artwork and <c>.desktop</c> launcher icons — beside the Windows PE icon resources of version 1, so
     /// cached previews produced before those sources existed are re-extracted.
     /// </summary>
-    public const int PreviewSchemaVersion = 3;
 
     /// <summary>Executable family the source belongs to, for example <c>pe</c> or <c>mz-16</c>.</summary>
     public const string Container = "Container";
@@ -77,25 +76,4 @@ public static class ExecutableSchema
 
     public static readonly IReadOnlyList<string> LauncherContentTypes = ["application/x-desktop"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(Architecture),
-        new MediaMetadataField(IsExecutableImage),
-        new MediaMetadataField(IsDotNet),
-        new MediaMetadataField(PeFormat),
-        new MediaMetadataField(FileVersion),
-        new MediaMetadataField(ProductVersion),
-        new MediaMetadataField(CompanyName),
-        new MediaMetadataField(ProductName),
-        new MediaMetadataField(FileDescription),
-        new MediaMetadataField(OriginalFilename),
-        new MediaMetadataField(InternalName),
-        new MediaMetadataField(LegalCopyright),
-        new MediaMetadataField(IconImageCount),
-        new MediaMetadataField(LargestIconWidth, "px"),
-        new MediaMetadataField(LargestIconHeight, "px")
-    ]);
-
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }

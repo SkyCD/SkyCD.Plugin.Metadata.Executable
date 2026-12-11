@@ -21,13 +21,10 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// </remarks>
 public sealed class ExecutableMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => ExecutableSchema.MetadataSchemaId;
     public string DisplayName => "Executable Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, ContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -47,14 +44,15 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(ExecutableSchema.Extensions, ExecutableSchema.ContentTypes, ExecutableSchema.Metadata,
-            Priority: ProviderPriority);
+    public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.Extensions;
+    private static IReadOnlyList<string> ContentTypes => ExecutableSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();

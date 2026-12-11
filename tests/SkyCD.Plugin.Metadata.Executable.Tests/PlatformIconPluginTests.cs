@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,24 +22,24 @@ public sealed class PlatformIconPluginTests
     [Fact]
     public void IconDescriptor_ClaimsThePlatformContainers()
     {
-        var descriptor = new ExecutableIconPlugin().Descriptor;
+        var descriptor = new ExecutableIconPlugin();
 
-        Assert.Same(ExecutableSchema.IconExtensions, descriptor.Extensions);
-        Assert.Contains(".icns", descriptor.Extensions);
-        Assert.Contains(".appimage", descriptor.Extensions);
-        Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Same(ExecutableSchema.IconExtensions, descriptor.SupportedExtensions);
+        Assert.Contains(".icns", descriptor.SupportedExtensions);
+        Assert.Contains(".appimage", descriptor.SupportedExtensions);
+
+
     }
 
     [Fact]
     public void LauncherDescriptor_ClaimsOnlyLauncherEntries()
     {
-        var descriptor = new LauncherIconPlugin().Descriptor;
+        var descriptor = new LauncherIconPlugin();
 
-        Assert.Equal(new[] { ".desktop" }, descriptor.Extensions);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(new[] { ".desktop" }, descriptor.SupportedExtensions);
+
         Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.Schema.Id);
+
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class PlatformIconPluginTests
         Assert.Empty(await GenerateLauncher(launcher));
     }
 
-    private static async Task<IReadOnlyList<MediaPreviewArtifact>> Generate(byte[] image, string extension,
+    private static async Task<IReadOnlyList<byte[]>> Generate(byte[] image, string extension,
         ExecutablePluginOptions? options = null)
     {
         var plugin = new ExecutableIconPlugin(options ?? ExecutablePluginOptions.Default);
@@ -237,7 +237,7 @@ public sealed class PlatformIconPluginTests
         return result;
     }
 
-    private static async Task<IReadOnlyList<MediaPreviewArtifact>> GenerateLauncher(string path,
+    private static async Task<IReadOnlyList<byte[]>> GenerateLauncher(string path,
         ExecutablePluginOptions? options = null)
     {
         var plugin = new LauncherIconPlugin(options ?? ExecutablePluginOptions.Default);
@@ -246,8 +246,8 @@ public sealed class PlatformIconPluginTests
         return result;
     }
 
-    private static ExecutableIconImage Decode(MediaPreviewArtifact artifact) =>
-        ExecutableIconDecoder.DecodeEncodedImage(artifact.Data.Span, 1024 * 1024);
+    private static ExecutableIconImage Decode(byte[] artifact) =>
+        ExecutableIconDecoder.DecodeEncodedImage(artifact.AsSpan(), 1024 * 1024);
 
     private static uint PixelAt(ExecutableIconImage image, int x, int y)
     {

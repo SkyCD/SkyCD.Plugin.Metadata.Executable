@@ -56,7 +56,7 @@ internal sealed class ExecutableResources
     }
 
     /// <summary>The result for an image with no resource directory, or one that could not be read.</summary>
-    public static ExecutableResources Empty { get; } = new([], [], null);
+    public static ExecutableResources Empty { get; } = null;
 
     /// <summary>Every <c>RT_GROUP_ICON</c> entry, ordered by resource id.</summary>
     public IReadOnlyList<ExecutableResource> IconGroups { get; }

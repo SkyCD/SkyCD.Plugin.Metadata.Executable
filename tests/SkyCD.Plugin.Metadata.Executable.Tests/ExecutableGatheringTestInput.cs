@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -21,11 +21,11 @@ internal static class ExecutableGatheringTestInput
         }
     }
 
-    internal static async Task<IReadOnlyList<MediaPreviewArtifact>> GetPreviewAsync(IMetadataGatherer gatherer,
+    internal static async Task<IReadOnlyList<byte[]>> GetPreviewAsync(IMetadataGatherer gatherer,
         string path, Stream? source, CancellationToken token)
     {
         var properties = await GatherAsync(gatherer, path, source, token);
-        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) is MediaPreviewArtifact artifact
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) is byte[] artifact
             ? [artifact]
             : [];
     }
