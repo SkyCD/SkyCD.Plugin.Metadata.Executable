@@ -49,10 +49,10 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => ExecutableSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => ExecutableSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => ExecutableSchema.MetadataUnits;
-    public IReadOnlyList<string> FileExtensions => ExecutableSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => ExecutableSchema.ContentTypes;
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => ExecutableSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

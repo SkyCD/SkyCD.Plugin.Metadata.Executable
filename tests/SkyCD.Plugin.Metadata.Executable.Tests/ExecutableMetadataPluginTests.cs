@@ -22,9 +22,9 @@ public sealed class ExecutableMetadataPluginTests
     {
         var descriptor = new ExecutableMetadataPlugin();
 
-        Assert.Contains(".exe", descriptor.FileExtensions);
-        Assert.Contains(".dll", descriptor.FileExtensions);
-        Assert.False(descriptor.IsFileOptIn);
+        Assert.Contains(".exe", descriptor.SupportedExtensions);
+        Assert.Contains(".dll", descriptor.SupportedExtensions);
+        Assert.False(descriptor.IsOptIn);
         Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
         Assert.Contains(ExecutableSchema.FileVersion, descriptor.OutputPropertyKeys);

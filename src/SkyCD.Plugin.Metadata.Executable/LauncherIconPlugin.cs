@@ -56,10 +56,10 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
     public int OutputSchemaVersion => ExecutableSchema.PreviewSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => ExecutableSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => ExecutableSchema.LauncherExtensions;
-    public IReadOnlyList<string> FileContentTypes => ExecutableSchema.LauncherContentTypes;
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.LauncherExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => ExecutableSchema.LauncherContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
