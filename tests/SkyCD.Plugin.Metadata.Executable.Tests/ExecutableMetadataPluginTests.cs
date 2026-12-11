@@ -20,16 +20,16 @@ public sealed class ExecutableMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsExecutableExtensionsAndPublishesAVersionedSchema()
     {
-        var descriptor = new ExecutableMetadataPlugin().Descriptor;
+        var descriptor = new ExecutableMetadataPlugin();
 
-        Assert.Contains(".exe", descriptor.Extensions);
-        Assert.Contains(".dll", descriptor.Extensions);
-        Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
-        Assert.Contains(ExecutableSchema.FileVersion, descriptor.PropertyKeys);
-        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.PropertyKeys);
-        Assert.Equal("px", descriptor.Units?[ExecutableSchema.LargestIconWidth]);
+        Assert.Contains(".exe", descriptor.FileExtensions);
+        Assert.Contains(".dll", descriptor.FileExtensions);
+        Assert.False(descriptor.IsFileOptIn);
+        Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
+        Assert.Contains(ExecutableSchema.FileVersion, descriptor.OutputPropertyKeys);
+        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.OutputPropertyKeys);
+        Assert.Equal("px", descriptor.OutputUnits?[ExecutableSchema.LargestIconWidth]);
     }
 
     [Fact]

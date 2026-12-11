@@ -25,11 +25,9 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// </remarks>
 public sealed class LauncherIconPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Launcher Icon";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => target.Kind == MetadataTargetKind.FilePath && System.IO.Path.IsPathFullyQualified(target.Value);
 
@@ -54,8 +52,14 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        ExecutableSchema.Preview with { Extensions = ExecutableSchema.LauncherExtensions, ContentTypes = ExecutableSchema.LauncherContentTypes, Priority = ProviderPriority };
+    public string OutputSchemaId => ExecutableSchema.PreviewSchemaId;
+    public int OutputSchemaVersion => ExecutableSchema.PreviewSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => ExecutableSchema.PreviewPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => ExecutableSchema.LauncherExtensions;
+    public IReadOnlyList<string> FileContentTypes => ExecutableSchema.LauncherContentTypes;
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

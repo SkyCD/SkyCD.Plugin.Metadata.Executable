@@ -23,12 +23,12 @@ public sealed class ExecutableIconPluginTests
     [Fact]
     public void Descriptor_DeclaresAPreviewPropertyWithItsOwnSchema()
     {
-        var descriptor = new ExecutableIconPlugin().Descriptor;
+        var descriptor = new ExecutableIconPlugin();
 
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
-        Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.SchemaId);
-        Assert.Same(ExecutableSchema.IconExtensions, descriptor.Extensions);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+        Assert.False(descriptor.IsFileOptIn);
+        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.OutputSchemaId);
+        Assert.Same(ExecutableSchema.IconExtensions, descriptor.FileExtensions);
     }
 
     [Fact]

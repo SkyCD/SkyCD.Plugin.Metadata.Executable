@@ -78,8 +78,12 @@ public static class ExecutableSchema
 
     public static readonly IReadOnlyList<string> LauncherContentTypes = ["application/x-desktop"];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [LargestIconWidth] = "px",
+        [LargestIconHeight] = "px"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Container,
         Architecture,
         IsExecutableImage,
@@ -96,11 +100,7 @@ public static class ExecutableSchema
         IconImageCount,
         LargestIconWidth,
         LargestIconHeight
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [LargestIconWidth] = "px",
-        [LargestIconHeight] = "px"
-    });
+    ];
 
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

@@ -25,11 +25,9 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// </remarks>
 public sealed class ExecutableIconPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Executable Icon";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -57,8 +55,14 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        ExecutableSchema.Preview with { Extensions = ExecutableSchema.IconExtensions, ContentTypes = ExecutableSchema.IconContentTypes, Priority = ProviderPriority };
+    public string OutputSchemaId => ExecutableSchema.PreviewSchemaId;
+    public int OutputSchemaVersion => ExecutableSchema.PreviewSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => ExecutableSchema.PreviewPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => ExecutableSchema.IconExtensions;
+    public IReadOnlyList<string> FileContentTypes => ExecutableSchema.IconContentTypes;
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

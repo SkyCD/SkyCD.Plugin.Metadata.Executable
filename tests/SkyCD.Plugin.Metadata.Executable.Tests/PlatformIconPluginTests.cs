@@ -22,24 +22,24 @@ public sealed class PlatformIconPluginTests
     [Fact]
     public void IconDescriptor_ClaimsThePlatformContainers()
     {
-        var descriptor = new ExecutableIconPlugin().Descriptor;
+        var descriptor = new ExecutableIconPlugin();
 
-        Assert.Same(ExecutableSchema.IconExtensions, descriptor.Extensions);
-        Assert.Contains(".icns", descriptor.Extensions);
-        Assert.Contains(".appimage", descriptor.Extensions);
-        Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.SchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
+        Assert.Same(ExecutableSchema.IconExtensions, descriptor.FileExtensions);
+        Assert.Contains(".icns", descriptor.FileExtensions);
+        Assert.Contains(".appimage", descriptor.FileExtensions);
+        Assert.Equal(ExecutableSchema.PreviewSchemaVersion, descriptor.OutputSchemaVersion);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
     }
 
     [Fact]
     public void LauncherDescriptor_ClaimsOnlyLauncherEntries()
     {
-        var descriptor = new LauncherIconPlugin().Descriptor;
+        var descriptor = new LauncherIconPlugin();
 
-        Assert.Equal(new[] { ".desktop" }, descriptor.Extensions);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
-        Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.SchemaId);
+        Assert.Equal(new[] { ".desktop" }, descriptor.FileExtensions);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+        Assert.False(descriptor.IsFileOptIn);
+        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.OutputSchemaId);
     }
 
     [Fact]
