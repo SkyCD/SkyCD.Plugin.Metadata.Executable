@@ -70,7 +70,7 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
         if (png is not { Length: > 0 })
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ExecutableIconPlugin.PngContentType, png);
+        properties[KnownPropertyKeys.Thumbnail] = png;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

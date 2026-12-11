@@ -146,7 +146,7 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
         if (png is not { Length: > 0 })
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(PngContentType, png);
+        properties[KnownPropertyKeys.Thumbnail] = png;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

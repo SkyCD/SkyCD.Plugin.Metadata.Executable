@@ -40,7 +40,6 @@ public sealed class ExecutableIconPluginTests
 
         var artifact = Assert.Single(await Generate(image));
 
-        Assert.Equal("image/png", artifact.ContentType);
         var png = Decode(artifact);
         Assert.Equal(ExecutablePluginOptions.MaxIconSize, png.Width);
         Assert.Equal(ExecutablePluginOptions.MaxIconSize, png.Height);
@@ -221,15 +220,15 @@ public sealed class ExecutableIconPluginTests
         Assert.Equal(1024, options.MaxIconSourceBytes);
     }
 
-    private static async Task<System.Collections.Generic.IReadOnlyList<MediaPreviewArtifact>> Generate(
+    private static async Task<System.Collections.Generic.IReadOnlyList<byte[]>> Generate(
         byte[] image)
     {
         var result = await ExecutableGatheringTestInput.GetPreviewAsync(new ExecutableIconPlugin(), "fixture" + ".exe", new ByteArrayMetadataStream(image), CancellationToken.None);
         return result;
     }
 
-    private static ExecutableIconImage Decode(MediaPreviewArtifact artifact) =>
-        ExecutableIconDecoder.Decode(artifact.Data.Span, 1024 * 1024);
+    private static ExecutableIconImage Decode(byte[] artifact) =>
+        ExecutableIconDecoder.Decode(artifact.AsSpan(), 1024 * 1024);
 
     private static uint PixelAt(ExecutableIconImage image, int x, int y)
     {

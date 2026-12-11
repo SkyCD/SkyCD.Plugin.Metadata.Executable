@@ -229,7 +229,7 @@ public sealed class PlatformIconPluginTests
         Assert.Empty(await GenerateLauncher(launcher));
     }
 
-    private static async Task<IReadOnlyList<MediaPreviewArtifact>> Generate(byte[] image, string extension,
+    private static async Task<IReadOnlyList<byte[]>> Generate(byte[] image, string extension,
         ExecutablePluginOptions? options = null)
     {
         var plugin = new ExecutableIconPlugin(options ?? ExecutablePluginOptions.Default);
@@ -237,7 +237,7 @@ public sealed class PlatformIconPluginTests
         return result;
     }
 
-    private static async Task<IReadOnlyList<MediaPreviewArtifact>> GenerateLauncher(string path,
+    private static async Task<IReadOnlyList<byte[]>> GenerateLauncher(string path,
         ExecutablePluginOptions? options = null)
     {
         var plugin = new LauncherIconPlugin(options ?? ExecutablePluginOptions.Default);
@@ -246,8 +246,8 @@ public sealed class PlatformIconPluginTests
         return result;
     }
 
-    private static ExecutableIconImage Decode(MediaPreviewArtifact artifact) =>
-        ExecutableIconDecoder.DecodeEncodedImage(artifact.Data.Span, 1024 * 1024);
+    private static ExecutableIconImage Decode(byte[] artifact) =>
+        ExecutableIconDecoder.DecodeEncodedImage(artifact.AsSpan(), 1024 * 1024);
 
     private static uint PixelAt(ExecutableIconImage image, int x, int y)
     {
