@@ -13,7 +13,7 @@ internal static class ExecutableGatheringTestInput
         Stream? source, CancellationToken token)
     {
         using (source)
-        using (var input = source is null ? new MetadataGatheringInput(path) { Target = MetadataTarget.FilePath(path) } : new MetadataGatheringInput(path, source) { Target = MetadataTarget.FilePath(path) })
+        using (var input = source is null ? new MetadataGatheringInput(path) : new MetadataGatheringInput(path, source))
         {
             var properties = new Dictionary<string, object>();
             await gatherer.GatherAsync(MetadataTarget.FilePath(path), properties, input, token);

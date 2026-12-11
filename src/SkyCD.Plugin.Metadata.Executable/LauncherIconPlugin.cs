@@ -29,7 +29,7 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
     public string DisplayName => "Launcher Icon";
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, ContentTypes) &&
-        input.Target is { Kind: MetadataTargetKind.FilePath } target && System.IO.Path.IsPathFullyQualified(target.Value);
+        input.Path is { } path && System.IO.Path.IsPathFullyQualified(path);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
