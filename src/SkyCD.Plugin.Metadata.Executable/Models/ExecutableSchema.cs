@@ -1,5 +1,5 @@
 using System;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
