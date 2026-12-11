@@ -25,7 +25,7 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// </remarks>
 public sealed class ExecutableIconPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => ExecutableSchema.PreviewSchemaId;
     public string DisplayName => "Executable Icon";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -55,10 +55,6 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => ExecutableSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => ExecutableSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => ExecutableSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => ExecutableSchema.IconExtensions;
     public IReadOnlyList<string> SupportedContentTypes => ExecutableSchema.IconContentTypes;
     public int GatheringPriority => ProviderPriority;

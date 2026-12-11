@@ -13,7 +13,6 @@ namespace SkyCD.Plugin.Metadata.Executable.Models;
 public static class ExecutableSchema
 {
     public const string MetadataSchemaId = "skycd.executable.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     /// <summary>Identity of the icon preview contract; it stores a PNG artifact rather than metadata values.</summary>
     public const string PreviewSchemaId = "skycd.executable.icon";
@@ -23,7 +22,6 @@ public static class ExecutableSchema
     /// artwork and <c>.desktop</c> launcher icons — beside the Windows PE icon resources of version 1, so
     /// cached previews produced before those sources existed are re-extracted.
     /// </summary>
-    public const int PreviewSchemaVersion = 3;
 
     /// <summary>Executable family the source belongs to, for example <c>pe</c> or <c>mz-16</c>.</summary>
     public const string Container = "Container";
@@ -78,29 +76,4 @@ public static class ExecutableSchema
 
     public static readonly IReadOnlyList<string> LauncherContentTypes = ["application/x-desktop"];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [LargestIconWidth] = "px",
-        [LargestIconHeight] = "px"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Container,
-        Architecture,
-        IsExecutableImage,
-        IsDotNet,
-        PeFormat,
-        FileVersion,
-        ProductVersion,
-        CompanyName,
-        ProductName,
-        FileDescription,
-        OriginalFilename,
-        InternalName,
-        LegalCopyright,
-        IconImageCount,
-        LargestIconWidth,
-        LargestIconHeight
-    ];
-
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

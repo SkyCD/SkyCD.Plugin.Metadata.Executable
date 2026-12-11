@@ -25,9 +25,9 @@ public sealed class ExecutableIconPluginTests
     {
         var descriptor = new ExecutableIconPlugin();
 
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+
         Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.PreviewSchemaId, descriptor.OutputSchemaId);
+
         Assert.Same(ExecutableSchema.IconExtensions, descriptor.SupportedExtensions);
     }
 

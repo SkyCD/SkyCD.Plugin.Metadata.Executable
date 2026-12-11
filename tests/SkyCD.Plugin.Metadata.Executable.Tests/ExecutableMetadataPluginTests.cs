@@ -18,18 +18,18 @@ namespace SkyCD.Plugin.Metadata.Executable.Tests;
 public sealed class ExecutableMetadataPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsExecutableExtensionsAndPublishesAVersionedSchema()
+    public void Descriptor_ClaimsExecutableExtensions()
     {
         var descriptor = new ExecutableMetadataPlugin();
 
         Assert.Contains(".exe", descriptor.SupportedExtensions);
         Assert.Contains(".dll", descriptor.SupportedExtensions);
         Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.OutputSchemaId);
-        Assert.Equal(1, descriptor.OutputSchemaVersion);
-        Assert.Contains(ExecutableSchema.FileVersion, descriptor.OutputPropertyKeys);
-        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.OutputPropertyKeys);
-        Assert.Equal("px", descriptor.OutputUnits?[ExecutableSchema.LargestIconWidth]);
+
+
+
+
+
     }
 
     [Fact]
