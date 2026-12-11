@@ -78,7 +78,7 @@ public static class ExecutableSchema
 
     public static readonly IReadOnlyList<string> LauncherContentTypes = ["application/x-desktop"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
         Container,
         Architecture,
@@ -102,5 +102,5 @@ public static class ExecutableSchema
         [LargestIconHeight] = "px"
     });
 
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }

@@ -25,11 +25,11 @@ public sealed class ExecutableMetadataPluginTests
         Assert.Contains(".exe", descriptor.Extensions);
         Assert.Contains(".dll", descriptor.Extensions);
         Assert.False(descriptor.IsOptIn);
-        Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Contains(ExecutableSchema.FileVersion, descriptor.Schema.PropertyKeys);
-        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.Schema.PropertyKeys);
-        Assert.Equal("px", descriptor.Schema.Units?[ExecutableSchema.LargestIconWidth]);
+        Assert.Equal(ExecutableSchema.MetadataSchemaId, descriptor.SchemaId);
+        Assert.Equal(1, descriptor.SchemaVersion);
+        Assert.Contains(ExecutableSchema.FileVersion, descriptor.PropertyKeys);
+        Assert.Contains(ExecutableSchema.LargestIconWidth, descriptor.PropertyKeys);
+        Assert.Equal("px", descriptor.Units?[ExecutableSchema.LargestIconWidth]);
     }
 
     [Fact]
