@@ -71,18 +71,18 @@ internal sealed class ExecutableImage
         ArgumentNullException.ThrowIfNull(image);
         if (image.Length < PeContainerProbe.MinimumHeaderBytes)
         {
-            throw new ExecutableReadException("the file is too small to be an executable");
+            throw new ExecutableShortExecutableHeaderException();
         }
 
         var prefix = await image.ReadAsync(0, PeContainerProbe.MinimumHeaderBytes, cancellationToken)
             .ConfigureAwait(false);
         if (!PeContainerProbe.HasDosSignature(prefix))
         {
-            throw new ExecutableReadException("the image does not start with a DOS signature");
+            throw new ExecutableMissingDosSignatureException();
         }
 
         var peOffset = PeContainerProbe.FindPeSignatureOffset(prefix)
-                       ?? throw new ExecutableReadException("the PE header offset lies outside the file");
+                       ?? throw new ExecutableInvalidPeHeaderOffsetException();
         if (peOffset + 4L > image.Length)
         {
             // The PE header the DOS stub points at lies beyond the available bytes, so the image is a DOS
@@ -99,13 +99,13 @@ internal sealed class ExecutableImage
             : await image.ReadAsync(0, signatureLength, cancellationToken).ConfigureAwait(false);
         if (!PeContainerProbe.HasPeSignature(signatureWindow, peOffset))
         {
-            throw new ExecutableReadException("the PE header signature is missing");
+            throw new ExecutableMissingPeSignatureException();
         }
 
         var sectionCount = PeContainerProbe.ReadSectionCount(signatureWindow, peOffset);
         if (sectionCount is 0 or > MaximumSectionCount)
         {
-            throw new ExecutableReadException("the section table is not plausible");
+            throw new ExecutableInvalidSectionTableException();
         }
 
         try
@@ -114,7 +114,7 @@ internal sealed class ExecutableImage
             var headers = new PEHeaders(stream);
             if (headers.PEHeader is not { } header)
             {
-                throw new ExecutableReadException("the optional header is not supported");
+                throw new ExecutableUnsupportedOptionalHeaderException();
             }
 
             var sections = new List<PeSection>(sectionCount);
@@ -135,7 +135,7 @@ internal sealed class ExecutableImage
         }
         catch (BadImageFormatException exception)
         {
-            throw new ExecutableReadException("the PE headers are not supported", exception);
+            throw new ExecutableUnsupportedPeHeadersException(exception);
         }
     }
 

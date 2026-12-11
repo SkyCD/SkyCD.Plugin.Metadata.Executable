@@ -40,8 +40,7 @@ internal static class ExecutableIconEncoder
         var png = EncodePng(flattened);
         if (png.Length > maximumBytes)
         {
-            throw new ExecutableIconException(
-                $"the encoded icon is {png.Length} bytes, above the {maximumBytes} byte bound");
+            throw new ExecutableEncodedIconLimitException(png.Length, maximumBytes);
         }
 
         return png;
@@ -145,7 +144,7 @@ internal static class ExecutableIconEncoder
         using var imageHandle = SKImage.FromBitmap(bitmap);
         using var encoded = imageHandle.Encode(SKEncodedImageFormat.Png, 100);
         return encoded?.ToArray()
-               ?? throw new ExecutableIconException("the encoded icon PNG is not available");
+               ?? throw new ExecutableMissingIconPngException();
     }
 
     private static byte Premultiply(byte value, byte alpha) => (byte)(((value * alpha) + 127) / 255);

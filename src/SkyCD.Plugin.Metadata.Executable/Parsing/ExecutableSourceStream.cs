@@ -35,7 +35,7 @@ internal sealed class ExecutableSourceStream : Stream
         this.source = source ?? throw new ArgumentNullException(nameof(source));
         if (origin < 0 || length < 0 || origin > source.Length || length > source.Length - origin)
         {
-            throw new ExecutableReadException("the stream window lies outside the readable image");
+            throw new ExecutableInvalidStreamWindowException();
         }
 
         this.cancellationToken = cancellationToken;
@@ -91,7 +91,7 @@ internal sealed class ExecutableSourceStream : Stream
 
         if (target < 0)
         {
-            throw new ExecutableReadException("the reader seeked before the start of the source");
+            throw new ExecutableSeekBeforeSourceException();
         }
 
         position = target;

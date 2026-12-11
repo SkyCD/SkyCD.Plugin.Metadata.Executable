@@ -9,21 +9,21 @@ namespace SkyCD.Plugin.Metadata.Executable.Exceptions;
 /// Missing, damaged and unsupported icon resources all end here; the icon capability turns it into an empty
 /// artifact list, the explicit "no icon" state, so a broken icon never hides the rest of the metadata.
 /// </remarks>
-public sealed class ExecutableIconException : Exception
+public abstract class ExecutableIconException : Exception
 {
     private const string PredefinedMessage = "The executable's icon could not be extracted.";
 
-    public ExecutableIconException()
+    protected ExecutableIconException()
         : base(PredefinedMessage)
     {
     }
 
-    public ExecutableIconException(string details)
+    protected ExecutableIconException(string details)
         : base($"{PredefinedMessage} Details: {details}")
     {
     }
 
-    public ExecutableIconException(string details, Exception innerException)
+    protected ExecutableIconException(string details, Exception innerException)
         : base($"{PredefinedMessage} Details: {details}", innerException)
     {
     }

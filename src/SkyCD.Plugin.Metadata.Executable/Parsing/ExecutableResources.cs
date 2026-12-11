@@ -217,7 +217,7 @@ internal sealed class ExecutableResources
 
         if (count > MaximumDirectoryEntries || limit - offset - 16 < count * 8)
         {
-            throw new ExecutableReadException("a resource directory does not fit in the image");
+            throw new ExecutableInvalidResourceDirectoryException();
         }
 
         var bytes = await source.ReadAsync(offset + 16, (int)count * 8, cancellationToken).ConfigureAwait(false);

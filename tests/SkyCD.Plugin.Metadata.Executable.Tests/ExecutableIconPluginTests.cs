@@ -177,7 +177,7 @@ public sealed class ExecutableIconPluginTests
     [Fact]
     public void Decode_RejectsPngWhoseHeaderExceedsThePixelBound()
     {
-        var exception = Assert.Throws<ExecutableIconException>(() =>
+        var exception = Assert.ThrowsAny<ExecutableIconException>(() =>
             ExecutableIconDecoder.Decode(ExecutableFixtures.PngWithDeclaredSize(4096, 4096),
                 ExecutablePluginOptions.MaximumIconPixels));
 
