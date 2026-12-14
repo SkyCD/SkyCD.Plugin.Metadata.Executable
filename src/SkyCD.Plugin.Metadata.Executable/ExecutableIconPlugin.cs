@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Files.IconResolver;
+using SkyCD.Media.Imaging.Conversion;
+using ImageConverter = SkyCD.Media.Imaging.Conversion.Convert;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Export;
@@ -126,37 +128,23 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
         progress?.Report(new MediaProgress(0.4));
-        var examined = 0;
-        var reportedGroups = false;
-        await foreach (var group in FileIconResolver.ExtractExecutableIconsAsync(
-            imageSource.Length, imageSource.OpenRange, cancellationToken).ConfigureAwait(false))
+        var reportedFrame = false;
+        await foreach (var frame in FileIconResolver.ExtractExecutableIconFramesAsync(
+            imageSource.Length, imageSource.OpenRange, options.MaxIconBytes, options.MaxIndexedIconImages,
+            cancellationToken).ConfigureAwait(false))
         {
-            if (!reportedGroups)
+            if (!reportedFrame)
             {
                 progress?.Report(new MediaProgress(0.6));
-                reportedGroups = true;
+                reportedFrame = true;
             }
 
-            foreach (var frame in PortableExecutableIconFrames.OrderByPreference(group))
+            var png = ImageConverter.TryConvert(frame.Data, ImageFormat.Ico, ImageFormat.Png,
+                ExecutablePluginOptions.MaximumIconPixels);
+            var preview = EncodePortableExecutableFrame(png);
+            if (preview is not null)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (frame.Length > options.MaxIconBytes)
-                {
-                    continue;
-                }
-
-                examined++;
-                var png = PortableExecutableIconFrames.TryConvertToPng(group.Data, frame);
-                var preview = EncodePortableExecutableFrame(png);
-                if (preview is not null)
-                {
-                    return preview;
-                }
-
-                if (examined == options.MaxIndexedIconImages)
-                {
-                    return null;
-                }
+                return preview;
             }
         }
 

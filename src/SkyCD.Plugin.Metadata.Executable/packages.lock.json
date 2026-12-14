@@ -38,9 +38,9 @@
       },
       "SkyCD.Files.IconResolver": {
         "type": "Direct",
-        "requested": "[0.1.0, 0.1.0]",
-        "resolved": "0.1.0",
-        "contentHash": "jJ9S9QxwpVE0lw82StqWXv3aWTum/xUpwoA8TdKCq8xWn/hfbeuZHa0lS/+Iy1Cru29igNYCqVWA74TlbBLX4Q==",
+        "requested": "[0.1.1, 0.1.1]",
+        "resolved": "0.1.1",
+        "contentHash": "dFC9idV+nNwRcy9yreUKVvWii4B5yIBM8hFRWq7v0b7TyNsKUHGQJ35La3wwpJnEek54kPgQAehyetTnmHUbCQ==",
         "dependencies": {
           "GirCore.Gio-2.0": "0.8.1",
           "Vanara.PInvoke.Shell32": "5.0.8"
