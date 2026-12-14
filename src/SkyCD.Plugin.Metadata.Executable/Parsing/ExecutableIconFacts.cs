@@ -7,21 +7,12 @@ using System.Threading.Tasks;
 using MetadataExtractor;
 using MetadataExtractor.Formats.Ico;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
-using SkyCD.Plugin.Metadata.Executable.Export;
 using SkyCD.Plugin.Metadata.Executable.Models;
 
 namespace SkyCD.Plugin.Metadata.Executable.Parsing;
 
-/// <summary>
-/// Walks an executable's icon groups, decodes the largest image of the first usable group and encodes it.
-/// </summary>
-/// <remarks>
-/// The largest image is chosen from the sizes the group declares, before any pixel is read, so the most
-/// detailed icon is found without decoding every size. A group or image that is damaged only removes that
-/// candidate: the next image and the next group are still tried, and an executable whose icons are all broken
-/// simply produces no preview.
-/// </remarks>
-internal static class ExecutableIconExtractor
+/// <summary>Reads declared icon dimensions for executable metadata without decoding image payloads.</summary>
+internal static class ExecutableIconFacts
 {
     /// <summary>An icon directory caps its declared size at 256 pixels, which is what a zero field means.</summary>
     public const int LargestDeclaredSize = 256;
@@ -29,34 +20,10 @@ internal static class ExecutableIconExtractor
     /// <summary>One icon candidate as the group describes it.</summary>
     public readonly record struct IconCandidate(int ImageIndex, int Width, int Height, int BitCount);
 
-    /// <summary>The result of one extraction: the encoded PNG or the facts explaining that there is none.</summary>
-    public sealed record IconExtraction(byte[]? Png, int ImageCount, int LargestWidth, int LargestHeight)
-    {
-        public static IconExtraction None(int imageCount = 0, int largestWidth = 0, int largestHeight = 0) =>
-            new(null, imageCount, largestWidth, largestHeight);
-    }
-
-    /// <summary>
-    /// Extracts the preview. Every condition that means "this file has no usable icon" is reported rather than
-    /// thrown; cancellation and the host's source-budget errors still propagate.
-    /// </summary>
-    public static async Task<IconExtraction> ExtractAsync(
-        ExecutableSource source,
-        ExecutableResources resources,
-        ExecutablePluginOptions options,
+    public static async Task<(int ImageCount, int LargestWidth, int LargestHeight)> ReadAsync(
+        ExecutableSource source, ExecutableResources resources, ExecutablePluginOptions options,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(resources);
-        ArgumentNullException.ThrowIfNull(options);
-
-        var icons = new Dictionary<int, ExecutableResource>();
-        foreach (var icon in resources.Icons)
-        {
-            icons.TryAdd(icon.Name, icon);
-        }
-
-        var examined = 0;
         var largestWidth = 0;
         var largestHeight = 0;
         var imageCount = 0;
@@ -92,48 +59,9 @@ internal static class ExecutableIconExtractor
                 largestWidth = Math.Max(largestWidth, candidate.Width);
                 largestHeight = Math.Max(largestHeight, candidate.Height);
             }
-
-            // Largest declared image first; resource ids are the group's one-based index into the icon list.
-            candidates.Sort(static (left, right) =>
-            {
-                var area = ((long)right.Width * right.Height).CompareTo((long)left.Width * left.Height);
-                return area != 0 ? area : right.BitCount.CompareTo(left.BitCount);
-            });
-
-            foreach (var candidate in candidates)
-            {
-                if (examined >= options.MaxIndexedIconImages)
-                {
-                    break;
-                }
-
-                if (!icons.TryGetValue(candidate.ImageIndex, out var resource) ||
-                    resource.Length > options.MaxIconBytes)
-                {
-                    continue;
-                }
-
-                examined++;
-                byte[] data;
-                try
-                {
-                    data = await source.ReadAsync(resource.DataOffset, resource.Length, cancellationToken)
-                        .ConfigureAwait(false);
-                }
-                catch (ExecutableReadException)
-                {
-                    continue;
-                }
-
-                var png = TryDecode(data, options);
-                if (png is not null)
-                {
-                    return new IconExtraction(png, imageCount, largestWidth, largestHeight);
-                }
-            }
         }
 
-        return IconExtraction.None(imageCount, largestWidth, largestHeight);
+        return (imageCount, largestWidth, largestHeight);
     }
 
     /// <summary>
@@ -211,19 +139,5 @@ internal static class ExecutableIconExtractor
         };
 
         return value is int or uint or long or ulong or short or ushort or byte or sbyte;
-    }
-
-    private static byte[]? TryDecode(byte[] data, ExecutablePluginOptions options)
-    {
-        try
-        {
-            var icon = ExecutableIconDecoder.Decode(data, ExecutablePluginOptions.MaximumIconPixels);
-            return ExecutableIconEncoder.TryEncode(icon, options.IconSize, options.MaxPngBytes);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            // A damaged image, an unsupported bitmap depth, a bomb or an oversized encode is simply no icon.
-            return null;
-        }
     }
 }

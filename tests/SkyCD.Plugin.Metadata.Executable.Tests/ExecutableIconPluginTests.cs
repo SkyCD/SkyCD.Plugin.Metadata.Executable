@@ -153,6 +153,35 @@ public sealed class ExecutableIconPluginTests
     }
 
     [Fact]
+    public async Task GeneratePreview_SkipsFramesOverConfiguredByteLimit()
+    {
+        var image = ExecutableFixtures.WithIcons(
+            ExecutableFixtures.IconEntry.Dib(64, 64, ExecutableFixtures.Pixel32Dib(64, 64, 0xFF0000, 0)),
+            ExecutableFixtures.IconEntry.Dib(16, 16, ExecutableFixtures.Pixel32Dib(16, 16, 0x00FF00, 0)));
+        var plugin = new ExecutableIconPlugin(new ExecutablePluginOptions(maxIconBytes: 2048));
+
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture.exe",
+            new ByteArrayMetadataStream(image), CancellationToken.None);
+
+        Assert.Equal(0x00FF00FFu, PixelAt(Decode(Assert.Single(result)), 64, 64));
+    }
+
+    [Fact]
+    public async Task GeneratePreview_StopsAfterConfiguredNumberOfDecodeAttempts()
+    {
+        var image = ExecutableFixtures.WithIcons(
+            ExecutableFixtures.IconEntry.Png(256, 256, ExecutableFixtures.PngWithDeclaredSize(4096, 4096)),
+            ExecutableFixtures.IconEntry.Dib(16, 16, ExecutableFixtures.Pixel32Dib(16, 16, 0x00FF00, 0)));
+        var plugin = new ExecutableIconPlugin(new ExecutablePluginOptions(maxIndexedIconImages: 1));
+
+        var result = await ExecutableGatheringTestInput.GetPreviewAsync(plugin, "fixture.exe",
+            new ByteArrayMetadataStream(image), CancellationToken.None);
+
+        Assert.Empty(result);
+        Assert.Single(await Generate(image));
+    }
+
+    [Fact]
     public async Task GeneratePreview_RejectsPngAboveTheConfiguredBound()
     {
         var image = ExecutableFixtures.WithIcons(
@@ -177,7 +206,7 @@ public sealed class ExecutableIconPluginTests
     public void Decode_RejectsPngWhoseHeaderExceedsThePixelBound()
     {
         var exception = Assert.ThrowsAny<ExecutableIconException>(() =>
-            ExecutableIconDecoder.Decode(ExecutableFixtures.PngWithDeclaredSize(4096, 4096),
+            ExecutableIconDecoder.DecodeEncodedImage(ExecutableFixtures.PngWithDeclaredSize(4096, 4096),
                 ExecutablePluginOptions.MaximumIconPixels));
 
         Assert.Contains("pixel count", exception.Message, StringComparison.Ordinal);
@@ -228,7 +257,7 @@ public sealed class ExecutableIconPluginTests
     }
 
     private static ExecutableIconImage Decode(byte[] artifact) =>
-        ExecutableIconDecoder.Decode(artifact.AsSpan(), 1024 * 1024);
+        ExecutableIconDecoder.DecodeEncodedImage(artifact.AsSpan(), 1024 * 1024);
 
     private static uint PixelAt(ExecutableIconImage image, int x, int y)
     {

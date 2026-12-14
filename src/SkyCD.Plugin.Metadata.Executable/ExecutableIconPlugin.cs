@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.Files.IconResolver;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Export;
@@ -124,21 +125,60 @@ public sealed class ExecutableIconPlugin : IMetadataGatherer
     private async Task<byte[]?> ReadPortableExecutableIconAsync(ExecutableSource imageSource,
         IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
     {
-        var image = await ExecutableImage.ReadAsync(imageSource, cancellationToken).ConfigureAwait(false);
         progress?.Report(new MediaProgress(0.4));
-        if (!image.IsPortableExecutable || !image.HasResources)
+        var examined = 0;
+        var reportedGroups = false;
+        await foreach (var group in FileIconResolver.ExtractExecutableIconsAsync(
+            imageSource.Length, imageSource.OpenRange, cancellationToken).ConfigureAwait(false))
+        {
+            if (!reportedGroups)
+            {
+                progress?.Report(new MediaProgress(0.6));
+                reportedGroups = true;
+            }
+
+            foreach (var frame in PortableExecutableIconFrames.OrderByPreference(group))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (frame.Length > options.MaxIconBytes)
+                {
+                    continue;
+                }
+
+                examined++;
+                var png = PortableExecutableIconFrames.TryConvertToPng(group.Data, frame);
+                var preview = EncodePortableExecutableFrame(png);
+                if (preview is not null)
+                {
+                    return preview;
+                }
+
+                if (examined == options.MaxIndexedIconImages)
+                {
+                    return null;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private byte[]? EncodePortableExecutableFrame(byte[]? png)
+    {
+        if (png is null)
         {
             return null;
         }
 
-        var resources = await ExecutableResources.ReadAsync(image, imageSource, cancellationToken)
-            .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.6));
-
-        var extraction = await ExecutableIconExtractor
-            .ExtractAsync(imageSource, resources, options, cancellationToken)
-            .ConfigureAwait(false);
-        return extraction.Png;
+        try
+        {
+            var image = ExecutableIconDecoder.DecodeEncodedImage(png, ExecutablePluginOptions.MaximumIconPixels);
+            return ExecutableIconPublisher.Encode(image, options);
+        }
+        catch (ExecutableIconException)
+        {
+            return null;
+        }
     }
 
     private MetadataGatheringResult Publish(IDictionary<string, object> properties, byte[]? png)
