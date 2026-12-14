@@ -9,14 +9,14 @@ namespace SkyCD.Plugin.Metadata.Executable.Tests;
 /// yield the same candidates as the hand reader did, including 256-pixel entries and the skip
 /// of zero-length images.
 /// </summary>
-public class ExecutableIconExtractorMappingTests
+public class ExecutableIconFactsTests
 {
     [Fact]
     public void ParseGroup_MapsEntriesThroughMetadataExtractor()
     {
         var directory = BuildGroup((16, 16, 32, 40), (32, 32, 24, 40));
 
-        var candidates = ExecutableIconExtractor.ParseGroup(directory);
+        var candidates = ExecutableIconFacts.ParseGroup(directory);
 
         Assert.NotNull(candidates);
         Assert.Equal(2, candidates.Count);
@@ -29,7 +29,7 @@ public class ExecutableIconExtractorMappingTests
     {
         var directory = BuildGroup((0, 0, 32, 40));
 
-        var candidates = ExecutableIconExtractor.ParseGroup(directory);
+        var candidates = ExecutableIconFacts.ParseGroup(directory);
 
         var candidate = Assert.Single(candidates!);
         Assert.Equal(256, candidate.Width);
@@ -41,7 +41,7 @@ public class ExecutableIconExtractorMappingTests
     {
         var directory = BuildGroup((16, 16, 32, 0), (32, 32, 24, 40));
 
-        var candidates = ExecutableIconExtractor.ParseGroup(directory);
+        var candidates = ExecutableIconFacts.ParseGroup(directory);
 
         var candidate = Assert.Single(candidates!);
         Assert.Equal(2, candidate.ImageIndex);
@@ -55,7 +55,7 @@ public class ExecutableIconExtractorMappingTests
     {
         var directory = new byte[length];
 
-        Assert.Null(ExecutableIconExtractor.ParseGroup(directory));
+        Assert.Null(ExecutableIconFacts.ParseGroup(directory));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class ExecutableIconExtractorMappingTests
         BitConverter.GetBytes((ushort)1).CopyTo(directory, 2);
         BitConverter.GetBytes((ushort)300).CopyTo(directory, 4);
 
-        Assert.Null(ExecutableIconExtractor.ParseGroup(directory));
+        Assert.Null(ExecutableIconFacts.ParseGroup(directory));
     }
 
     private static byte[] BuildGroup(params (int Width, int Height, ushort Bits, uint Size)[] entries)

@@ -26,6 +26,8 @@ internal sealed class ExecutableSource
     /// <summary>The number of bytes this reader may address.</summary>
     public long Length => limit;
 
+    public Stream OpenRange(long offset, int length) => source.OpenFileStream(offset, length);
+
     /// <summary>Reads exactly <paramref name="length"/> bytes at <paramref name="offset"/>.</summary>
     public async Task<byte[]> ReadAsync(long offset, int length, CancellationToken cancellationToken)
     {
@@ -38,7 +40,7 @@ internal sealed class ExecutableSource
 
         var buffer = new byte[length];
         cancellationToken.ThrowIfCancellationRequested();
-        using var range = source.OpenFileStream(offset, length);
+        using var range = OpenRange(offset, length);
         try
         {
             await range.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);

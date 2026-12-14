@@ -106,13 +106,17 @@ internal static class ExecutableFixtures
     public static byte[] BuildGroups(params Resource[] groups)
     {
         var resources = new List<(int Type, int Name, byte[] Data)>();
+        ushort index = 0;
         foreach (var group in groups)
         {
-            resources.Add((group.Type, group.Name, group.Data));
-            var index = 0;
+            var directory = (byte[])group.Data.Clone();
+            resources.Add((group.Type, group.Name, directory));
+            var entryOffset = 6 + 12;
             foreach (var image in group.Images)
             {
                 resources.Add((ImageTypeIcon, ++index, image.Data));
+                BinaryPrimitives.WriteUInt16LittleEndian(directory.AsSpan(entryOffset), index);
+                entryOffset += 14;
             }
         }
 

@@ -13,7 +13,7 @@ internal readonly record struct ExecutableResource(int Type, int Name, int Langu
     int Length);
 
 /// <summary>
-/// The icon, cursor and version entries of an executable's resource directory.
+/// The icon group and version entries of an executable's resource directory.
 /// </summary>
 /// <remarks>
 /// Only the fixed-size directory nodes are read, so locating the icon entries costs a few kilobytes of source
@@ -23,20 +23,11 @@ internal readonly record struct ExecutableResource(int Type, int Name, int Langu
 /// </remarks>
 internal sealed class ExecutableResources
 {
-    /// <summary>Predefined resource type: cursor.</summary>
-    public const int Cursor = 1;
-
-    /// <summary>Predefined resource type: icon.</summary>
-    public const int Icon = 3;
-
     /// <summary>Predefined resource type: icon group.</summary>
     public const int IconGroup = 14;
 
     /// <summary>Predefined resource type: version information.</summary>
     public const int Version = 16;
-
-    /// <summary>Predefined resource type: application manifest.</summary>
-    public const int Manifest = 24;
 
     /// <summary>The largest single resource payload the plugin will address; larger entries are ignored.</summary>
     public const int MaximumResourceBytes = 16 * 1024 * 1024;
@@ -47,22 +38,17 @@ internal sealed class ExecutableResources
 
     private ExecutableResources(
         IReadOnlyList<ExecutableResource> iconGroups,
-        IReadOnlyList<ExecutableResource> icons,
         ExecutableResource? version)
     {
         IconGroups = iconGroups;
-        Icons = icons;
         VersionInfo = version;
     }
 
     /// <summary>The result for an image with no resource directory, or one that could not be read.</summary>
-    public static ExecutableResources Empty { get; } = null;
+    public static ExecutableResources Empty { get; } = new([], null);
 
     /// <summary>Every <c>RT_GROUP_ICON</c> entry, ordered by resource id.</summary>
     public IReadOnlyList<ExecutableResource> IconGroups { get; }
-
-    /// <summary>Every <c>RT_ICON</c> entry, ordered by resource id.</summary>
-    public IReadOnlyList<ExecutableResource> Icons { get; }
 
     /// <summary>The version-information resource, preferring id 1, when the image carries one.</summary>
     public ExecutableResource? VersionInfo { get; }
@@ -77,7 +63,6 @@ internal sealed class ExecutableResources
         ArgumentNullException.ThrowIfNull(source);
 
         var groups = new List<ExecutableResource>();
-        var icons = new List<ExecutableResource>();
         var versions = new List<ExecutableResource>();
 
         if (!image.HasResources || !image.TryGetFileOffset(image.ResourceRva, out var rootOffset))
@@ -90,7 +75,7 @@ internal sealed class ExecutableResources
                      .ConfigureAwait(false))
         {
             if (!type.IsDirectory || type.Id is not { } typeId ||
-                typeId is not (Cursor or Icon or IconGroup or Version))
+                typeId is not (IconGroup or Version))
             {
                 continue;
             }
@@ -141,10 +126,6 @@ internal sealed class ExecutableResources
                 {
                     groups.Add(resource);
                 }
-                else if (typeId == Icon)
-                {
-                    icons.Add(resource);
-                }
                 else if (typeId == Version)
                 {
                     versions.Add(resource);
@@ -153,7 +134,6 @@ internal sealed class ExecutableResources
         }
 
         groups.Sort(static (left, right) => left.Name.CompareTo(right.Name));
-        icons.Sort(static (left, right) => left.Name.CompareTo(right.Name));
 
         ExecutableResource? version = null;
         if (versions.Count > 0)
@@ -162,7 +142,7 @@ internal sealed class ExecutableResources
             version ??= versions[0];
         }
 
-        return new ExecutableResources(groups, icons, version);
+        return new ExecutableResources(groups, version);
     }
 
     /// <summary>Neutral language first, then the lowest numeric id; named languages never reach here.</summary>

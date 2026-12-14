@@ -162,8 +162,8 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
             return;
         }
 
-        var facts = await ExecutableIconExtractor
-            .ExtractAsync(source, resources, options, cancellationToken)
+        var facts = await ExecutableIconFacts
+            .ReadAsync(source, resources, options, cancellationToken)
             .ConfigureAwait(false);
         if (facts.ImageCount == 0)
         {
