@@ -74,7 +74,3 @@ For [Desktop Entry](https://specifications.freedesktop.org/desktop-entry-spec/la
 
 - Format gate, per project: `dotnet format <project file> --verify-no-changes`.
 - The tests build synthetic executable images in memory; no binary fixtures are checked in.
-
-## License
-
-[MIT](LICENSE). Bundled dependencies retain their own licenses.
