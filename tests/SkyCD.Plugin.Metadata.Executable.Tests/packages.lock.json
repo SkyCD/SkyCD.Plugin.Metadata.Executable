@@ -20,17 +20,17 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.67, 3.0.0-alpha.67]",
-        "resolved": "3.0.0-alpha.67",
-        "contentHash": "N0a5hvZxcNofhkB1mysvFwOGGojgT6BU+ZKsO2KIV0QmLVIinUGSbswfXcBH73Si87TM45lrp8HR1f195ikjEA=="
+        "requested": "[3.0.0-alpha.86, 3.0.0-alpha.86]",
+        "resolved": "3.0.0-alpha.86",
+        "contentHash": "jUVhHi78NSg2TU8q9awXqbc79xeYsoBbMnyZ6E3EEHVHPZNWNiXLoMIu8v472Wu1FBDqioWWVygiKj/YIsz4mQ=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.2, 3.0.0-alpha.2]",
-        "resolved": "3.0.0-alpha.2",
-        "contentHash": "UpWGkG9NPzLjzhnSkOLi+fX8Q1Uhcdom934UldtxVuBbla6xTXZrrH2DiJ6NgjDQ4oAHA4rnUUUFfBoHJQd5iA==",
+        "requested": "[3.0.0-alpha.4, 3.0.0-alpha.4]",
+        "resolved": "3.0.0-alpha.4",
+        "contentHash": "B70Tc1VI6api49GCzkJ47MgzDAh/OyBk1tdl6lc3+uYjt1Y4fXLXoTKwhzFRAbnRRD9/PmGxEOEhEQkHUDevgA==",
         "dependencies": {
-          "SkyCD.SDK": "[3.0.0-alpha.45]"
+          "SkyCD.SDK": "[3.0.0-alpha.45, 4.0.0)"
         }
       },
       "xunit": {
@@ -316,7 +316,7 @@
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
           "SkyCD.Files.IconResolver": "[0.1.1, 0.1.1]",
           "SkyCD.Media.Imaging": "[0.1.1, 0.1.1]",
-          "SkyCD.SDK": "[3.0.0-alpha.67, 3.0.0-alpha.67]"
+          "SkyCD.SDK": "[3.0.0-alpha.86, 3.0.0-alpha.86]"
         }
       }
     }
