@@ -1,15 +1,8 @@
-using System;
-using SkyCD.SDK.Properties;
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Executable.Models;
 
-/// <summary>
-/// Stable schema identity, field keys and source types published by the executable plugin. Field keys are
-/// part of the cached-data contract: changing the meaning of a field requires a new schema version, because
-/// the host keys stored results by schema id and version.
-/// </summary>
+/// <summary>Published field keys remain stable across metadata schema versions.</summary>
 public static class ExecutableSchema
 {
     public const string MetadataSchemaId = "skycd.executable.metadata";
@@ -17,16 +10,13 @@ public static class ExecutableSchema
     /// <summary>Identity of the icon preview contract; it stores a PNG artifact rather than metadata values.</summary>
     public const string PreviewSchemaId = "skycd.executable.icon";
 
-    /// <summary>
-    /// Version 2 adds the platform-specific icon sources — <c>.icns</c> containers, AppImage <c>.DirIcon</c>
-    /// artwork and <c>.desktop</c> launcher icons — beside the Windows PE icon resources of version 1, so
-    /// cached previews produced before those sources existed are re-extracted.
-    /// </summary>
+    public const int MetadataSchemaVersion = 2;
+    public const string SchemaVersion = "SchemaVersion";
 
-    /// <summary>Executable family the source belongs to, for example <c>pe</c> or <c>mz-16</c>.</summary>
+    /// <summary>Executable family: pe, mz-16, elf, mach-o or mach-o-universal.</summary>
     public const string Container = "Container";
 
-    /// <summary>PE machine type, for example <c>x64</c>, <c>x86</c> or <c>arm64</c>.</summary>
+    /// <summary>Machine name; universal Mach-O images list distinct names separated by commas.</summary>
     public const string Architecture = "Architecture";
 
     /// <summary>True when the image can be started as a program rather than only loaded as a library.</summary>
@@ -46,14 +36,36 @@ public static class ExecutableSchema
     public const string LargestIconWidth = "LargestIconWidth";
     public const string LargestIconHeight = "LargestIconHeight";
 
-    public static readonly IReadOnlyList<string> Extensions = [".exe", ".dll", ".scr", ".com"];
+    public const string Bitness = "Bitness";
+    public const string Endianness = "Endianness";
+    public const string FileType = "FileType";
+    public const string ElfInterpreter = "ElfInterpreter";
+    public const string ElfBuildId = "ElfBuildId";
+    public const string ElfAbi = "ElfAbi";
+    public const string ElfAbiVersion = "ElfAbiVersion";
+    public const string MachOPlatform = "MachOPlatform";
+    public const string MachOMinimumOs = "MachOMinimumOs";
+    public const string MachOSdkVersion = "MachOSdkVersion";
+    public const string MachOHasCodeSignature = "MachOHasCodeSignature";
+    public const string MachOUuid = "MachOUuid";
+    public const string MachOSliceCount = "MachOSliceCount";
+
+    public static readonly IReadOnlyList<string> Extensions =
+        [".exe", ".dll", ".scr", ".com", ".elf", ".so", ".appimage", ".dylib", ".bundle"];
 
     public static readonly IReadOnlyList<string> ContentTypes =
     [
         "application/vnd.microsoft.portable-executable",
         "application/x-msdownload",
         "application/x-msdos-program",
-        "application/x-dosexec"
+        "application/x-dosexec",
+        "application/x-executable",
+        "application/x-pie-executable",
+        "application/x-sharedlib",
+        "application/x-elf",
+        "application/x-mach-binary",
+        "application/x-appimage",
+        "application/x-iso9660-appimage"
     ];
 
     /// <summary>
@@ -64,7 +76,10 @@ public static class ExecutableSchema
 
     public static readonly IReadOnlyList<string> IconContentTypes =
     [
-        .. ContentTypes,
+        "application/vnd.microsoft.portable-executable",
+        "application/x-msdownload",
+        "application/x-msdos-program",
+        "application/x-dosexec",
         "image/icns",
         "image/x-icns",
         "application/x-appimage",

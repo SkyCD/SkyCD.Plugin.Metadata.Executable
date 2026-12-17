@@ -6,7 +6,7 @@
 
 # Executable File Facts and Icons
 
-See which programs are in your catalog and what they are. For [Windows](https://www.microsoft.com/en-us/windows) programs the plugin reads the name, version and company the file itself carries, and it stores a small preview of the program's icon so the catalog can show both offline. Icons are also picked up from [macOS](https://www.apple.com/macos/) icon containers, [AppImage](https://docs.appimage.org/) packages and Linux desktop launchers. The plugin only reads files; it never changes them.
+See which programs are in your catalog and what they are. For [Windows](https://www.microsoft.com/en-us/windows) programs the plugin reads the name, version and company the file itself carries, and it stores a small preview of the program's icon so the catalog can show both offline. Linux and macOS binaries contribute architecture and other header facts. Icons are also picked up from [macOS](https://www.apple.com/macos/) icon containers, [AppImage](https://docs.appimage.org/) packages and Linux desktop launchers. The plugin only reads files; it never changes them.
 
 ## What this plugin supports
 
@@ -24,6 +24,18 @@ For `.exe`, `.dll`, `.scr` and `.com` files, the plugin records:
 
 The details appear on the item's Properties page (Alt+Enter).
 
+### Linux and macOS executable details
+
+The plugin recognizes ELF and Mach-O headers by content, including files without an extension, `.so` libraries, AppImage runtimes and `.dylib` libraries. It records:
+
+- the executable family: `elf`, `mach-o` or `mach-o-universal`
+- architecture, 32/64-bit class, byte order and executable/library/object type
+- ELF ABI and ABI version, interpreter path and GNU build ID when present
+- Mach-O platform, minimum OS and SDK versions, UUID and code-signature presence when present; presence does not mean the signature is valid
+- the number of slices and distinct architectures of universal Mach-O files; other facts are published only when all slices agree
+
+Metadata schema version 2 adds these families and fields. Results include `SchemaVersion = 2`; the source identity and existing Windows field keys and values remain unchanged. `IsExecutableImage`, `IsDotNet` and `PeFormat` remain Windows-only. New fields are `Bitness`, `Endianness`, `FileType`, `ElfAbi`, `ElfAbiVersion`, `ElfInterpreter`, `ElfBuildId`, `MachOPlatform`, `MachOMinimumOs`, `MachOSdkVersion`, `MachOUuid`, `MachOHasCodeSignature` and `MachOSliceCount`. `Bitness` is the integer 32 or 64; `Endianness` is `little` or `big`. Build IDs and UUIDs are lowercase hexadecimal strings; OS versions use `major.minor.patch`. Missing optional facts are omitted, not replaced by guessed values.
+
 ### Icons from executable files
 
 - Windows programs: the program's own icon, read from its icon resources
@@ -38,7 +50,8 @@ For [Desktop Entry](https://specifications.freedesktop.org/desktop-entry-spec/la
 
 ## Not supported and limits
 
-- Version details cover Windows executables only; plain Linux and macOS binaries carry no version values.
+- Windows product and file version resources remain Windows-only; ELF and Mach-O contribute header metadata instead.
+- ELF inspection caps program headers at 256, section headers at 4096, interpreter data at 4096 bytes and note data at 64 KiB. Mach-O inspection caps universal files at 32 slices and each slice at 512 load commands and 1 MiB of declared command data.
 - A plain Linux or macOS executable file carries no icon of its own, so it gets no preview.
 - AppImage packages that use the squashfs payload format are not supported; they get no icon.
 - Older `.icns` chunk types are skipped rather than converted, so such a container may yield no icon.
@@ -46,7 +59,7 @@ For [Desktop Entry](https://specifications.freedesktop.org/desktop-entry-spec/la
 - Each published text value is truncated to 512 characters.
 - Source icon images are capped at 256 by 256 pixels and the stored PNG preview is at most 128 pixels per edge; at most 64 images are inspected per file, and a single icon resource above 4 MiB is skipped.
 - The plugin reads only. It adds no export format and never writes to your files.
-- Damaged or crafted files produce no values and no error; indexing continues.
+- Damaged headers produce no values; damaged optional ELF tables may retain basic header facts. Files are never executed.
 
 ## Installation
 

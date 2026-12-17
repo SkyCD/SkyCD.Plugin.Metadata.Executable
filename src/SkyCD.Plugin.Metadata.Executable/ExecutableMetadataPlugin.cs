@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -9,22 +10,34 @@ using SkyCD.Plugin.Metadata.Executable.Parsing;
 
 namespace SkyCD.Plugin.Metadata.Executable;
 
-/// <summary>
-/// Publishes the version information and technical facts of a Windows executable.
-/// </summary>
-/// <remarks>
-/// The plugin holds bytes, never a path, and reads only the header, the section table, the resource directory
-/// nodes and the version resource, so a scan never loads a whole program. A source that is not an executable,
-/// is damaged, or carries no version information still produces values — the container and architecture are
-/// facts of the file itself. Values the image does not carry are omitted, so "unknown" stays distinguishable
-/// from "none"; the shared schema with the icon capability is what lets <c>Container</c> be published once.
-/// </remarks>
 public sealed class ExecutableMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => ExecutableSchema.MetadataSchemaId;
     public string DisplayName => "Executable Metadata";
-    public bool IsSupported(MetadataGatheringInput input) =>
-        input.MatchesFile(SupportedExtensions, ContentTypes);
+    public bool IsSupported(MetadataGatheringInput input)
+    {
+        if (input.MatchesFile(SupportedExtensions, ContentTypes))
+            return true;
+        try
+        {
+            var stream = input.Stream;
+            if (!stream.CanSeek || stream.Length < 4 || stream.Length > options.MaxSourceBytes)
+                return false;
+
+            using var range = input.OpenFileStream(0, 4);
+            Span<byte> header = stackalloc byte[4];
+            range.ReadExactly(header);
+            return ExecutableContainerProbe.IsElf(header) || ExecutableContainerProbe.IsMachO(header);
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (MetadataInputStreamUnavailableException)
+        {
+            return false;
+        }
+    }
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -52,10 +65,9 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
-
-        cancellationToken.ThrowIfCancellationRequested();
         var source = input.Stream;
         var length = source.CanSeek ? source.Length : 0;
         if (length <= 0 || length > options.MaxSourceBytes)
@@ -69,6 +81,28 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
         ExecutableImage image;
         try
         {
+            var header = await imageSource.ReadAsync(0, (int)Math.Min(4, length), cancellationToken)
+                .ConfigureAwait(false);
+            if (ExecutableContainerProbe.IsElf(header) || ExecutableContainerProbe.IsMachO(header))
+            {
+                var values = ExecutableContainerProbe.IsElf(header)
+                    ? await ElfMetadataReader.ReadAsync(imageSource, cancellationToken).ConfigureAwait(false)
+                    : await MachOMetadataReader.ReadAsync(imageSource, cancellationToken).ConfigureAwait(false);
+                input.Progress?.Report(new MediaProgress(1));
+                if (values is null)
+                    return MetadataGatheringResult.Skip(SourceId);
+
+                foreach (var (key, value) in values)
+                {
+                    if (value is string text)
+                        AddText(properties, key, text);
+                    else
+                        properties[key] = value;
+                }
+                properties[ExecutableSchema.SchemaVersion] = ExecutableSchema.MetadataSchemaVersion;
+                return MetadataGatheringResult.Success(SourceId);
+            }
+
             image = await ExecutableImage.ReadAsync(imageSource, cancellationToken).ConfigureAwait(false);
         }
         catch (ExecutableReadException)
@@ -79,6 +113,7 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
 
         input.Progress?.Report(new MediaProgress(0.4));
 
+        properties[ExecutableSchema.SchemaVersion] = ExecutableSchema.MetadataSchemaVersion;
         properties[ExecutableSchema.Container] = image.Container;
 
         AddText(properties, ExecutableSchema.Architecture, image.MachineName);
@@ -86,6 +121,8 @@ public sealed class ExecutableMetadataPlugin : IMetadataGatherer
         {
             properties[ExecutableSchema.IsExecutableImage] = image.IsExecutableImage;
             properties[ExecutableSchema.IsDotNet] = image.IsDotNet;
+            properties[ExecutableSchema.Bitness] = image.PeFormat == "PE32+" ? 64 : 32;
+            properties[ExecutableSchema.Endianness] = "little";
             AddText(properties, ExecutableSchema.PeFormat, image.PeFormat);
         }
 
