@@ -23,7 +23,7 @@
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
         <AssemblyTitle>Executable File Facts and Icons</AssemblyTitle>
-        <Description>Reads PE version information and technical facts from executable files with the in-box PE reader, and extracts the program's own icon as a bounded, index-time PNG preview so the catalog can show it offline. PNG icons are decoded with SkiaSharp; no Windows-only API is used.</Description>
+        <Description>Reads Windows PE version information and bounded ELF and Mach-O header metadata, and extracts icons from PE resources, macOS icon containers, AppImage packages and desktop launchers. Files are read only and never executed.</Description>
     </PropertyGroup>
     <ItemGroup>
         <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
