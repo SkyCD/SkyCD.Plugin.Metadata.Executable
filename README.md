@@ -30,7 +30,7 @@ The details appear on the item's Properties page (Alt+Enter).
 - macOS `.icns` containers: the largest standalone PNG or JPEG chunk inside
 - AppImage packages: the `.DirIcon` stored in the package's appended disc image
 
-Each icon is stored as a PNG preview at most 128 pixels per edge and shows as the item's thumbnail in the catalog.
+Source icon images up to 256 by 256 pixels are decoded, then each icon is stored as a PNG preview at most 128 pixels per edge and shows as the item's thumbnail in the catalog.
 
 ### Launcher icons
 
@@ -44,7 +44,7 @@ For [Desktop Entry](https://specifications.freedesktop.org/desktop-entry-spec/la
 - Older `.icns` chunk types are skipped rather than converted, so such a container may yield no icon.
 - Files above 512 MiB are skipped for metadata and above 64 MiB for icon extraction.
 - Each published text value is truncated to 512 characters.
-- Icon images are capped at 256 by 256 pixels, at most 64 images are inspected per file, and a single icon resource above 4 MiB is skipped.
+- Source icon images are capped at 256 by 256 pixels and the stored PNG preview is at most 128 pixels per edge; at most 64 images are inspected per file, and a single icon resource above 4 MiB is skipped.
 - The plugin reads only. It adds no export format and never writes to your files.
 - Damaged or crafted files produce no values and no error; indexing continues.
 
