@@ -75,6 +75,12 @@ For [Desktop Entry](https://specifications.freedesktop.org/desktop-entry-spec/la
 2. Extract it and copy the plugin files into a new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin folder**). The `lib` folder of the package holds the plugin assembly and the runtime libraries it needs.
 3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
+## License
+
+[MIT](LICENSE). Bundled dependencies retain their own licenses:
+
+- [MetadataExtractor](third-party-licenses/MetadataExtractor) (Apache-2.0)
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.Executable/issues).
