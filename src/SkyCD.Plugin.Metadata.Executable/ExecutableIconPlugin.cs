@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Files.IconResolver;
+using SkyCD.IO.IconResolver;
 using SkyCD.Media.Imaging.Conversion;
 using ImageConverter = SkyCD.Media.Imaging.Conversion.Convert;
 using SkyCD.SDK.Capabilities.Media;
