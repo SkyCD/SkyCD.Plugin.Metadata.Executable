@@ -31,10 +31,6 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
         input.MatchesFile(SupportedExtensions, ContentTypes) &&
         input.Path is { } path && System.IO.Path.IsPathFullyQualified(path);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     private const int ProviderPriority = 20;
 
     private readonly ExecutablePluginOptions options;
@@ -57,14 +53,14 @@ public sealed class LauncherIconPlugin : IMetadataGatherer
     public int GatheringPriority => ProviderPriority;
     public bool IsOptIn => false;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var image = await LauncherIconReader.TryReadAsync(target.Value, options, cancellationToken, logger).ConfigureAwait(false);
+        var image = await LauncherIconReader.TryReadAsync(input.Path!, options, cancellationToken, logger).ConfigureAwait(false);
         input.Progress?.Report(new MediaProgress(1));
         var png = ExecutableIconPublisher.Encode(image, options);
         if (png is not { Length: > 0 })

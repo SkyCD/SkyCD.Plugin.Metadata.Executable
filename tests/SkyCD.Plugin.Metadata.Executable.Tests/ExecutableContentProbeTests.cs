@@ -75,7 +75,7 @@ public sealed class ExecutableContentProbeTests
         var plugin = new ExecutableMetadataPlugin(new ExecutablePluginOptions(maxSourceBytes: 3));
         var values = new System.Collections.Generic.Dictionary<string, object>();
 
-        await plugin.GatherAsync(MetadataTarget.FilePath("program.elf"), values, input, CancellationToken.None);
+        await plugin.GatherAsync(input, values, CancellationToken.None);
 
         Assert.Empty(values);
         Assert.Equal(0, stream.Position);
