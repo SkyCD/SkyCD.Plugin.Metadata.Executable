@@ -10,7 +10,7 @@ using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Models;
 
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace SkyCD.Plugin.Metadata.Executable.Parsing;
 
@@ -336,9 +336,9 @@ internal static class LauncherIconReader
 
     private static void LogUnresolved(ILogger? logger, string reason)
     {
-        if (logger?.IsEnabled(PluginLogLevel.Debug) == true)
+        if (logger?.IsEnabled(LogLevel.Debug) == true)
         {
-            logger.Log(PluginLogLevel.Debug, $"No launcher icon: {reason}.");
+            logger.LogDebug("No launcher icon: {Reason}.", reason);
         }
     }
 

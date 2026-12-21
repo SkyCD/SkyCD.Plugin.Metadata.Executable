@@ -8,7 +8,7 @@ using SkyCD.Plugin.Metadata.Executable.Export;
 using SkyCD.Plugin.Metadata.Executable.Models;
 using SkyCD.Plugin.Metadata.Executable.Parsing;
 
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace SkyCD.Plugin.Metadata.Executable;
 

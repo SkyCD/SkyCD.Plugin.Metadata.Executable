@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     </ItemGroup>
     <ItemGroup>
         <!-- Shared with the other preview plugins: one PNG/JPEG encode helper. -->
