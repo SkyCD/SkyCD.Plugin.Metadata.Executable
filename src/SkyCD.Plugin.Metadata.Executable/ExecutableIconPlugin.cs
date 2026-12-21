@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using SkyCD.IO.IconResolver;
 using SkyCD.Media.Imaging.Conversion;
 using ImageConverter = SkyCD.Media.Imaging.Conversion.Convert;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Export;
 using SkyCD.Plugin.Metadata.Executable.Models;
@@ -26,7 +26,7 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// pixel bound. The descriptor is marked as an index-time preview, which is what makes the indexing pass store
 /// the icon in the catalog together with the extracted metadata.
 /// </remarks>
-public sealed class ExecutableIconPlugin : IMetadataGatherer
+public sealed class ExecutableIconPlugin : IMetadataGathererCapability
 {
     public string SourceId => ExecutableSchema.PreviewSchemaId;
     public string DisplayName => "Executable Icon";

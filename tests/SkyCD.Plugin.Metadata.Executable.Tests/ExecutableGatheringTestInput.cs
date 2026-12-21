@@ -1,15 +1,15 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Executable.Tests;
 
 internal static class ExecutableGatheringTestInput
 {
-    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string path,
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer, string path,
         Stream? source, CancellationToken token)
     {
         using (source)
@@ -21,7 +21,7 @@ internal static class ExecutableGatheringTestInput
         }
     }
 
-    internal static async Task<IReadOnlyList<byte[]>> GetPreviewAsync(IMetadataGatherer gatherer,
+    internal static async Task<IReadOnlyList<byte[]>> GetPreviewAsync(IMetadataGathererCapability gatherer,
         string path, Stream? source, CancellationToken token)
     {
         var properties = await GatherAsync(gatherer, path, source, token);
