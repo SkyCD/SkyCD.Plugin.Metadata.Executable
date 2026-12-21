@@ -4,7 +4,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+
 using Xunit;
 using SkyCD.Plugin.Metadata.Executable.Models;
 using SkyCD.TestSupport;

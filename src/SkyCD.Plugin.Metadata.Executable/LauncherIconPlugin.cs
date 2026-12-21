@@ -1,9 +1,9 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Executable.Export;
 using SkyCD.Plugin.Metadata.Executable.Models;
 using SkyCD.Plugin.Metadata.Executable.Parsing;
@@ -23,7 +23,7 @@ namespace SkyCD.Plugin.Metadata.Executable;
 /// name, a path that does not hold a decodable PNG or JPEG, and an image above the existing byte and pixel
 /// bounds all produce the explicit "no icon" state.
 /// </remarks>
-public sealed class LauncherIconPlugin : IMetadataGatherer
+public sealed class LauncherIconPlugin : IMetadataGathererCapability
 {
     public string SourceId => ExecutableSchema.PreviewSchemaId;
     public string DisplayName => "Launcher Icon";

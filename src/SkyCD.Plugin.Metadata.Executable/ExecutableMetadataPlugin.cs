@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Media.Exceptions;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Scanning.Metadata.Gathering.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Exceptions;
 using SkyCD.Plugin.Metadata.Executable.Models;
 using SkyCD.Plugin.Metadata.Executable.Parsing;
 
 namespace SkyCD.Plugin.Metadata.Executable;
 
-public sealed class ExecutableMetadataPlugin : IMetadataGatherer
+public sealed class ExecutableMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => ExecutableSchema.MetadataSchemaId;
     public string DisplayName => "Executable Metadata";
